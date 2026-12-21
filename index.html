@@ -2,8 +2,8 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Віка — Вечірня Прогулянка</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Віка — Dino-Раннер &amp; Вечірня Прогулянка</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -24,20 +24,25 @@
       transition: background 0.6s ease;
     }
 
-    body[data-theme="sunset"] {
-      background: #1a111f;
-    }
-
-    body[data-theme="day"] {
-      background: #0f172a;
-    }
+    body[data-theme="sunset"] { background: #1a111f; }
+    body[data-theme="day"] { background: #0f172a; }
 
     .font-cartoon {
       font-family: 'Nunito', 'Inter', system-ui, sans-serif;
     }
 
+    .font-mono-retro {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: 0.08em;
+    }
+
     .theme-tr {
       transition: fill 0.6s ease, stroke 0.6s ease, opacity 0.6s ease, stop-color 0.6s ease;
+    }
+
+    /* Ч/Б Ретро-фільтр у стилі офлайн Chrome Dino */
+    #scene.retro-bw {
+      filter: grayscale(100%) contrast(1.18) brightness(1.06);
     }
 
     /* Повзунки */
@@ -72,30 +77,20 @@
     }
 
     .panel-card {
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(15, 23, 42, 0.94);
       border: 1px solid rgba(148, 163, 184, 0.22);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
     }
 
-    .clickable {
-      cursor: pointer;
-    }
+    .clickable { cursor: pointer; }
+    .clickable:hover { filter: brightness(1.07); }
 
-    .clickable:hover {
-      filter: brightness(1.07);
-    }
-
-    /* Плавне оновлення субтитрів */
     @keyframes subFadeIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    .sub-animate { animation: subFadeIn 0.24s ease-out; }
 
-    .sub-animate {
-      animation: subFadeIn 0.26s ease-out;
-    }
-
-    /* Неонове мерехтіння вивіски бару */
     @keyframes neonPulse {
       0%, 100% { opacity: 1; }
       92% { opacity: 1; }
@@ -103,141 +98,152 @@
       96% { opacity: 0.95; }
       98% { opacity: 0.45; }
     }
+    .neon-sign { animation: neonPulse 4.5s infinite; }
 
-    .neon-sign {
-      animation: neonPulse 4.5s infinite;
+    @keyframes scoreFlash {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.2; transform: scale(1.08); }
     }
+    .score-flash { animation: scoreFlash 0.28s ease-in-out 3; }
 
-    /* Приховання деки в кінорежимі */
-    body.cinema-mode #controls-deck {
-      display: none;
+    @keyframes invulnBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
     }
+    .invuln-blink { animation: invulnBlink 0.16s linear infinite; }
 
-    /* Тонкий скрол для журналу */
-    .nice-scroll::-webkit-scrollbar {
-      width: 6px;
-    }
-    .nice-scroll::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.4);
-      border-radius: 999px;
-    }
-    .nice-scroll::-webkit-scrollbar-thumb {
-      background: rgba(100, 116, 139, 0.6);
-      border-radius: 999px;
-    }
+    body.cinema-mode #controls-deck { display: none; }
 
-    kbd {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
+    .nice-scroll::-webkit-scrollbar { width: 6px; }
+    .nice-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 999px; }
+    .nice-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.6); border-radius: 999px; }
+
+    kbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   </style>
 </head>
-<body data-theme="night" class="p-2.5 sm:p-4 md:p-5">
-  <!-- СУВОРО ВЕРТИКАЛЬНИЙ СТЕК: ЖОДНОГО ПЕРЕКРИТТЯ СЦЕНИ АБО СУБТИТРІВ -->
-  <div class="max-w-6xl mx-auto flex flex-col gap-2.5 sm:gap-3">
+<body data-theme="night" class="p-2 sm:p-3.5 md:p-4">
+  <!-- СУВОРО ВЕРТИКАЛЬНИЙ СТЕК: НУЛЬ ПЕРЕКРИТТІВ МІЖ UI, СЦЕНОЮ ТА СУБТИТРАМИ -->
+  <div class="max-w-6xl mx-auto flex flex-col gap-2 sm:gap-2.5">
 
     <!-- ==================== 1. ВЕРХНЯ HUD-ПАНЕЛЬ (ПОЗА SVG) ==================== -->
     <header class="panel-card rounded-2xl px-3 sm:px-4 py-2.5 flex flex-col gap-2">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <!-- Назва + статус -->
-        <div class="flex items-center gap-2.5 min-w-0">
+        <!-- Назва + перемикач режимів -->
+        <div class="flex flex-wrap items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-lg shadow shrink-0">
-            🍾
+            🦖
           </div>
           <div class="min-w-0">
             <h1 class="font-cartoon text-base sm:text-lg font-black text-white leading-tight truncate">
-              Віка — Вечірня Прогулянка
+              Віка — Вечірній Dino-Раннер
             </h1>
-            <div class="flex items-center gap-2 mt-0.5">
-              <span class="text-[11px] text-slate-400 font-semibold">П'янометр:</span>
-              <span id="status-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                Під мухою
-              </span>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <button id="mode-btn-dino" class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold bg-emerald-500 text-slate-950 transition">
+                🦖 Гра: Dino-раннер
+              </button>
+              <button id="mode-btn-anim" class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                🎬 Режим Анімації
+              </button>
             </div>
           </div>
         </div>
 
-        <!-- Швидкі перемикачі-іконки -->
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="top-btn-cinema" title="Кінорежим (приховати кнопки)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-bold text-slate-200 transition flex items-center gap-1">
-            <span>🎬</span><span class="hidden sm:inline">Кінорежим</span>
-          </button>
-          <button id="top-btn-sound" title="Увімкнути/вимкнути звук" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-xs font-bold text-sky-300 transition">
-            🔊
-          </button>
-          <button id="top-btn-pause" title="Пауза / Продовжити (Пробіл)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-bold text-white transition">
-            ⏸
-          </button>
-          <button id="top-btn-reset" title="Скинути (R)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-bold text-slate-200 transition">
-            ↺
-          </button>
+        <!-- Ретро-лічильник Chrome Dino + Життя + Швидкі іконки -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="px-2.5 py-1 rounded-xl bg-slate-950/90 border border-slate-700/80 flex items-center gap-2.5 font-mono-retro text-xs sm:text-sm">
+            <span class="text-slate-400 font-bold">HI <span id="dino-hi" class="text-amber-300 tabular-nums">00000</span></span>
+            <span id="dino-score" class="text-white font-black tabular-nums">00000</span>
+          </div>
+
+          <div id="dino-lives-box" class="px-2 py-1 rounded-xl bg-slate-900/90 border border-slate-700/70 flex items-center gap-1 text-xs font-extrabold" title="Життя">
+            <span id="lives-display">🍾🍾🍾</span>
+          </div>
+
+          <div class="flex items-center gap-1">
+            <button id="top-btn-cinema" title="Режим Кіно" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-bold text-slate-200 transition flex items-center gap-1">
+              <span>🎬</span><span class="hidden md:inline">Кіно</span>
+            </button>
+            <button id="top-btn-sound" title="Звук" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-xs font-bold text-sky-300 transition">
+              🔊
+            </button>
+            <button id="top-btn-pause" title="Пауза (P)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-bold text-white transition">
+              ⏸
+            </button>
+            <button id="top-btn-reset" title="Скинути (R)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-bold text-slate-200 transition">
+              ↺
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- Компактні лічильники + фіксований слот досягнень (ніколи не стрибає) -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-700/60">
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <div class="px-2.5 py-1 rounded-xl bg-slate-900/80 border border-slate-700/70 flex items-center gap-1.5">
+      <!-- Компактні лічильники + фіксований слот досягнень -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-700/60">
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs">
+          <div class="px-2 py-0.5 rounded-lg bg-slate-900/80 border border-slate-700/70 flex items-center gap-1">
+            <span class="text-slate-400">П'янометр:</span>
+            <span id="status-badge" class="font-extrabold text-emerald-300">Під мухою</span>
+          </div>
+          <div class="px-2 py-0.5 rounded-lg bg-slate-900/80 border border-slate-700/70 flex items-center gap-1">
             <span class="text-slate-400">Дистанція:</span>
             <span id="stat-dist" class="font-cartoon font-black text-white tabular-nums">0 м</span>
           </div>
-          <div class="px-2.5 py-1 rounded-xl bg-slate-900/80 border border-slate-700/70 flex items-center gap-1.5">
+          <div class="px-2 py-0.5 rounded-lg bg-slate-900/80 border border-slate-700/70 flex items-center gap-1">
             <span class="text-slate-400">Падіння:</span>
             <span id="stat-falls" class="font-cartoon font-black text-rose-400 tabular-nums">0</span>
           </div>
-          <div class="px-2.5 py-1 rounded-xl bg-slate-900/80 border border-slate-700/70 flex items-center gap-1.5">
+          <div class="px-2 py-0.5 rounded-lg bg-slate-900/80 border border-slate-700/70 flex items-center gap-1">
+            <span class="text-slate-400">Зібрано:</span>
+            <span id="stat-collected" class="font-cartoon font-black text-amber-300 tabular-nums">0</span>
+          </div>
+          <div class="px-2 py-0.5 rounded-lg bg-slate-900/80 border border-slate-700/70 flex items-center gap-1">
             <span class="text-slate-400">Пляшка:</span>
             <span id="stat-bottle" class="font-cartoon font-black text-emerald-300 tabular-nums">100%</span>
           </div>
-          <div class="px-2.5 py-1 rounded-xl bg-slate-900/80 border border-slate-700/70 flex items-center gap-1.5">
-            <span class="text-slate-400">Рекорд без падінь:</span>
-            <span id="stat-record" class="font-cartoon font-black text-amber-300 tabular-nums">0 м</span>
+          <div class="px-2 py-0.5 rounded-lg bg-slate-900/80 border border-slate-700/70 flex items-center gap-1">
+            <span class="text-slate-400">Рекорд:</span>
+            <span id="stat-record" class="font-cartoon font-black text-sky-300 tabular-nums">0 м</span>
           </div>
         </div>
 
-        <!-- Фіксована по висоті смужка для повідомлень про досягнення -->
-        <div id="ach-toast-slot" class="h-7 min-w-[200px] max-w-full flex items-center justify-end">
-          <div id="ach-toast" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[11px] font-bold truncate">
+        <!-- Фіксована по висоті смужка для toast досягнень -->
+        <div id="ach-toast-slot" class="h-6 min-w-[180px] max-w-full flex items-center justify-end">
+          <div id="ach-toast" class="hidden items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[11px] font-bold truncate">
             <span>🏆</span>
             <span id="ach-toast-text"></span>
           </div>
           <span id="ach-counter-mini" class="text-[11px] font-bold text-slate-400">
-            🏆 Досягнень: <span id="ach-count" class="text-amber-300 tabular-nums">0</span>/8
+            🏆 Досягнень: <span id="ach-count" class="text-amber-300 tabular-nums">0</span>/12
           </span>
         </div>
       </div>
     </header>
 
-    <!-- ==================== 2. ГОЛОВНА СЦЕНА SVG (100% БЕЗ UI ПЕРЕКРИТТІВ) ==================== -->
+    <!-- ==================== 2. ГОЛОВНА СЦЕНА SVG ==================== -->
     <main class="rounded-3xl overflow-hidden border border-slate-700/70 shadow-2xl bg-slate-950">
-      <svg id="scene" viewBox="0 0 1200 460" class="w-full h-auto block select-none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Інтерактивна 2D анімація Віка на вечірній прогулянці">
+      <svg id="scene" viewBox="0 0 1200 420" class="w-full h-auto block select-none touch-manipulation" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Інтерактивна 2D анімація та гра Chrome Dino про Віку на вечірній прогулянці">
         <defs>
-          <!-- Небо -->
           <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
             <stop id="skyStop0" offset="0%" stop-color="#090f24" class="theme-tr" />
             <stop id="skyStop1" offset="55%" stop-color="#1a2448" class="theme-tr" />
             <stop id="skyStop2" offset="100%" stop-color="#3b2c59" class="theme-tr" />
           </linearGradient>
 
-          <!-- Світіння місяця/сонця -->
           <radialGradient id="celGlow" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.72" />
             <stop offset="50%" stop-color="#fde68a" stop-opacity="0.2" />
             <stop offset="100%" stop-color="#fde68a" stop-opacity="0" />
           </radialGradient>
 
-          <!-- Конус ліхтаря -->
           <linearGradient id="lampGrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#fde68a" stop-opacity="0.45" />
             <stop offset="100%" stop-color="#fde68a" stop-opacity="0" />
           </linearGradient>
 
-          <!-- Фари таксі -->
           <linearGradient id="headlightGrad" x1="1" y1="0" x2="0" y2="0">
             <stop offset="0%" stop-color="#fef08a" stop-opacity="0.65" />
             <stop offset="100%" stop-color="#fef08a" stop-opacity="0" />
           </linearGradient>
 
-          <!-- Тротуар і дорога -->
           <linearGradient id="sidewalkGrad" x1="0" y1="0" x2="0" y2="1">
             <stop id="swStop0" offset="0%" stop-color="#334155" />
             <stop id="swStop1" offset="100%" stop-color="#1e293b" />
@@ -247,7 +253,6 @@
             <stop offset="100%" stop-color="#020617" />
           </linearGradient>
 
-          <!-- Пляшка та рідина (динамічно оновлюється) -->
           <linearGradient id="bottleGlassGrad" x1="0" y1="0" x2="1" y2="0">
             <stop id="bgStop0" offset="0%" stop-color="#064e3b" stop-opacity="0.95" />
             <stop id="bgStop1" offset="32%" stop-color="#10b981" stop-opacity="0.72" />
@@ -262,7 +267,6 @@
             <path d="M -11 0 L -11 20 C -11 26 -9 28 -4 28 L 4 28 C 9 28 11 26 11 20 L 11 0 C 11 -7 5 -11 4 -17 L -4 -17 C -5 -11 -11 -7 -11 0 Z" />
           </clipPath>
 
-          <!-- Одяг / шкіра Віки -->
           <linearGradient id="coatGrad" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#f43f5e" />
             <stop offset="100%" stop-color="#be123c" />
@@ -277,79 +281,68 @@
           </linearGradient>
         </defs>
 
-        <!-- Група камери (для плавного зуму / тряски при падінні) -->
         <g id="camera-group">
           <!-- 1. НЕБО -->
-          <rect x="0" y="0" width="1200" height="460" fill="url(#skyGrad)" />
+          <rect x="0" y="0" width="1200" height="420" fill="url(#skyGrad)" />
           <g id="stars-layer" class="theme-tr"></g>
 
           <!-- Місяць / Сонце -->
-          <g id="celestial" transform="translate(1010, 86)">
-            <circle r="86" fill="url(#celGlow)" />
-            <circle id="celestial-body" r="32" fill="#fef3c7" class="theme-tr" />
+          <g id="celestial" transform="translate(1030, 74)">
+            <circle r="76" fill="url(#celGlow)" />
+            <circle id="celestial-body" r="28" fill="#fef3c7" class="theme-tr" />
             <g id="moon-craters" opacity="0.32" class="theme-tr">
-              <circle cx="-10" cy="-6" r="6" fill="#cbd5e1" />
-              <circle cx="10" cy="8" r="4.5" fill="#cbd5e1" />
+              <circle cx="-8" cy="-5" r="5" fill="#cbd5e1" />
+              <circle cx="9" cy="7" r="4" fill="#cbd5e1" />
             </g>
           </g>
 
-          <!-- Хмари -->
           <g id="clouds-layer" opacity="0.32"></g>
 
-          <!-- 2. ДАЛЕКІ БУДИНКИ -->
+          <!-- 2. ДАЛЕКІ ТА БЛИЖНІ БУДИНКИ, КАФЕ «БАР У ВІКИ», ДЕРЕВА -->
           <g id="far-buildings-layer"></g>
-
-          <!-- 3. БЛИЖНІ БУДИНКИ, КАФЕ «БАР У ВІКИ», ДЕРЕВА -->
           <g id="mid-buildings-layer"></g>
           <g id="cafe-layer"></g>
           <g id="trees-layer"></g>
 
-          <!-- 4. ЗАДНЯ СМУГА ДОРОГИ (ДЛЯ ТАКСІ) -->
-          <rect id="grass-strip" x="0" y="314" width="1200" height="10" fill="#14532d" class="theme-tr" />
-          <rect x="0" y="324" width="1200" height="32" fill="url(#roadGrad)" />
+          <!-- 3. ЗАДНЯ СМУГА ДОРОГИ (ТАКСІ) -->
+          <rect id="grass-strip" x="0" y="282" width="1200" height="10" fill="#14532d" class="theme-tr" />
+          <rect x="0" y="292" width="1200" height="30" fill="url(#roadGrad)" />
           <g id="back-road-dashes" pointer-events="none"></g>
 
-          <!-- Таксі, що проїжджає -->
-          <g id="taxi-group" transform="translate(1350, 326)" style="display:none">
-            <!-- Промінь фар -->
+          <g id="taxi-group" transform="translate(1350, 294)" style="display:none">
             <polygon points="-110,16 -240,-6 -240,34" fill="url(#headlightGrad)" />
-            <!-- Корпус -->
-            <rect x="-110" y="2" width="112" height="26" rx="7" fill="#facc15" stroke="#854d0e" stroke-width="2" />
-            <path d="M -86 2 L -72 -14 L -26 -14 L -12 2 Z" fill="#fef08a" stroke="#854d0e" stroke-width="2" />
-            <rect x="-68" y="-10" width="22" height="10" rx="2" fill="#38bdf8" opacity="0.8" />
-            <rect x="-42" y="-10" width="20" height="10" rx="2" fill="#38bdf8" opacity="0.8" />
-            <!-- Шашечки на даху -->
-            <rect x="-56" y="-20" width="18" height="6" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.2" />
-            <!-- Колеса -->
-            <circle cx="-86" cy="28" r="8" fill="#0f172a" stroke="#475569" stroke-width="2" />
-            <circle cx="-26" cy="28" r="8" fill="#0f172a" stroke="#475569" stroke-width="2" />
-            <!-- Фара -->
+            <rect x="-110" y="2" width="112" height="24" rx="7" fill="#facc15" stroke="#854d0e" stroke-width="2" />
+            <path d="M -86 2 L -72 -13 L -26 -13 L -12 2 Z" fill="#fef08a" stroke="#854d0e" stroke-width="2" />
+            <rect x="-68" y="-9" width="22" height="9" rx="2" fill="#38bdf8" opacity="0.8" />
+            <rect x="-42" y="-9" width="20" height="9" rx="2" fill="#38bdf8" opacity="0.8" />
+            <rect x="-56" y="-19" width="18" height="6" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.2" />
+            <circle cx="-86" cy="26" r="7.5" fill="#0f172a" stroke="#475569" stroke-width="2" />
+            <circle cx="-26" cy="26" r="7.5" fill="#0f172a" stroke="#475569" stroke-width="2" />
             <circle cx="-110" cy="14" r="3.5" fill="#fef9c3" />
           </g>
 
-          <!-- 5. ТРОТУАР (КЛІКАБЕЛЬНИЙ ДЛЯ РОЗМІЩЕННЯ ПЕРЕШКОДИ) -->
-          <rect id="sidewalk-hit" x="0" y="356" width="1200" height="82" fill="url(#sidewalkGrad)" class="clickable" />
+          <!-- 4. ТРОТУАР -->
+          <rect id="sidewalk-hit" x="0" y="322" width="1200" height="78" fill="url(#sidewalkGrad)" class="clickable" />
           <g id="sidewalk-details" pointer-events="none"></g>
-          <rect x="0" y="436" width="1200" height="10" fill="#64748b" />
-          <rect x="0" y="446" width="1200" height="14" fill="#0f172a" />
+          <rect x="0" y="398" width="1200" height="10" fill="#64748b" />
+          <rect x="0" y="408" width="1200" height="12" fill="#0f172a" />
 
-          <!-- 6. ЛІХТАРІ ТА ЛАВКА -->
+          <!-- 5. ЛІХТАРІ ТА ЛАВКА -->
           <g id="street-props-layer"></g>
 
-          <!-- Смітник і Кіт (клікабельний) -->
-          <g id="cat-station" transform="translate(940, 366)">
-            <rect x="-32" y="-44" width="64" height="46" rx="6" fill="#475569" stroke="#1e293b" stroke-width="2.5" />
-            <rect x="-36" y="-50" width="72" height="9" rx="4" fill="#64748b" stroke="#1e293b" stroke-width="2.5" />
-            <ellipse cx="0" cy="4" rx="36" ry="6" fill="#000" opacity="0.32" />
-
-            <g id="cat-group" class="clickable" transform="translate(0, -50)">
+          <!-- Смітник і Кіт -->
+          <g id="cat-station" transform="translate(940, 332)">
+            <rect x="-30" y="-42" width="60" height="44" rx="6" fill="#475569" stroke="#1e293b" stroke-width="2.5" />
+            <rect x="-34" y="-48" width="68" height="9" rx="4" fill="#64748b" stroke="#1e293b" stroke-width="2.5" />
+            <ellipse cx="0" cy="4" rx="34" ry="6" fill="#000" opacity="0.32" />
+            <g id="cat-group" class="clickable" transform="translate(0, -48)">
               <path id="cat-tail" d="M 14 -10 Q 34 -18 30 -36" fill="none" stroke="#f59e0b" stroke-width="6.5" stroke-linecap="round" />
-              <ellipse cx="0" cy="-15" rx="19" ry="15" fill="#fbbf24" stroke="#92400e" stroke-width="2" />
-              <ellipse cx="0" cy="-12" rx="10" ry="9" fill="#fef3c7" />
-              <g transform="translate(-3, -34)">
+              <ellipse cx="0" cy="-15" rx="18" ry="14" fill="#fbbf24" stroke="#92400e" stroke-width="2" />
+              <ellipse cx="0" cy="-12" rx="9" ry="8" fill="#fef3c7" />
+              <g transform="translate(-3, -33)">
                 <polygon points="-13,-6 -18,-22 -4,-13" fill="#fbbf24" stroke="#92400e" stroke-width="2" stroke-linejoin="round" />
                 <polygon points="13,-6 18,-22 4,-13" fill="#fbbf24" stroke="#92400e" stroke-width="2" stroke-linejoin="round" />
-                <ellipse cx="0" cy="0" rx="16" ry="13" fill="#fbbf24" stroke="#92400e" stroke-width="2" />
+                <ellipse cx="0" cy="0" rx="15" ry="12" fill="#fbbf24" stroke="#92400e" stroke-width="2" />
                 <circle cx="-6" cy="-1" r="4" fill="#fff" stroke="#78350f" stroke-width="1.2" />
                 <circle id="cat-pupil-l" cx="-7" cy="-1" r="2.2" fill="#0f172a" />
                 <circle cx="6" cy="-1" r="4" fill="#fff" stroke="#78350f" stroke-width="1.2" />
@@ -360,12 +353,12 @@
             </g>
           </g>
 
-          <!-- Голуб на тротуарі -->
-          <g id="pigeon-group" transform="translate(760, 412)">
+          <!-- Декоративний голуб на тротуарі -->
+          <g id="pigeon-group" transform="translate(760, 378)">
             <ellipse cx="0" cy="4" rx="14" ry="3.5" fill="#000" opacity="0.28" />
             <g id="pigeon-body">
               <ellipse cx="0" cy="-7" rx="12" ry="8" fill="#94a3b8" stroke="#334155" stroke-width="1.8" />
-              <path id="pigeon-wing" d="M -4 -8 Q -18 -20 -6 -24 Q 4 -16 2 -6 Z" fill="#64748b" stroke="#334155" stroke-width="1.5" />
+              <path d="M -4 -8 Q -18 -20 -6 -24 Q 4 -16 2 -6 Z" fill="#64748b" stroke="#334155" stroke-width="1.5" />
               <circle cx="9" cy="-13" r="6" fill="#94a3b8" stroke="#334155" stroke-width="1.8" />
               <circle cx="11" cy="-14" r="1.4" fill="#0f172a" />
               <polygon points="14,-13 20,-11 14,-10" fill="#f59e0b" />
@@ -375,19 +368,18 @@
           </g>
 
           <!-- Калюжа від розлитої рідини -->
-          <ellipse id="spill-puddle" cx="420" cy="422" rx="0" ry="0" fill="#84cc16" opacity="0.65" />
-          <ellipse id="spill-puddle-shine" cx="412" cy="419" rx="0" ry="0" fill="#d9f99d" opacity="0.55" />
+          <ellipse id="spill-puddle" cx="320" cy="386" rx="0" ry="0" fill="#84cc16" opacity="0.65" />
+          <ellipse id="spill-puddle-shine" cx="312" cy="383" rx="0" ry="0" fill="#d9f99d" opacity="0.55" />
 
-          <!-- Контейнер усіх перешкод -->
+          <!-- Контейнер бонусів і перешкод -->
+          <g id="bonus-layer" pointer-events="none"></g>
           <g id="obstacles-layer" pointer-events="none"></g>
-
-          <!-- Світлові конуси ліхтарів -->
           <g id="lamp-glows-layer" pointer-events="none"></g>
 
-          <!-- 7. ВІКА (ВЕКТОРНИЙ РИГ) -->
-          <ellipse id="vika-shadow" cx="380" cy="418" rx="46" ry="9" fill="#000" opacity="0.38" />
+          <!-- 6. ВІКА (ВЕКТОРНИЙ РИГ) -->
+          <ellipse id="vika-shadow" cx="260" cy="384" rx="44" ry="9" fill="#000" opacity="0.38" />
 
-          <g id="vika-root" class="clickable" transform="translate(380, 405)">
+          <g id="vika-root" class="clickable" transform="translate(260, 372)">
             <g id="vika-body-pivot">
               <!-- Ліва нога -->
               <g id="leg-l" transform="translate(-8, -62)">
@@ -407,10 +399,9 @@
                 <g id="forearm-l" transform="translate(0, 27)">
                   <path d="M 0 0 L 0 26" stroke="#e11d48" stroke-width="12" stroke-linecap="round" />
                   <circle cx="0" cy="29" r="7" fill="url(#skinGrad)" stroke="#9a3412" stroke-width="1.8" />
-                  <!-- Парасолька (опція аксесуара) -->
                   <g id="acc-umbrella" transform="translate(-2, 26) rotate(-20)" style="display:none">
-                    <line x1="0" y1="0" x2="0" y2="-115" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" />
-                    <path id="umbrella-canopy" d="M -56 -96 Q 0 -142 56 -96 Q 28 -105 0 -96 Q -28 -105 -56 -96 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5" stroke-linejoin="round" />
+                    <line x1="0" y1="0" x2="0" y2="-110" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" />
+                    <path d="M -52 -92 Q 0 -136 52 -92 Q 26 -100 0 -92 Q -26 -100 -52 -92 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5" stroke-linejoin="round" />
                   </g>
                 </g>
               </g>
@@ -427,11 +418,10 @@
                 </g>
               </g>
 
-              <!-- Тулуб / пальто-худі -->
+              <!-- Тулуб -->
               <g id="torso" transform="translate(0, -96)">
                 <rect x="-21" y="-29" width="42" height="65" rx="18" fill="url(#coatGrad)" stroke="#881337" stroke-width="2.5" />
                 <path d="M -14 11 L 14 11 L 17 29 L -17 29 Z" fill="#be123c" opacity="0.65" />
-                <!-- Класичний шарф -->
                 <g id="acc-scarf">
                   <path d="M -18 -24 Q 0 -14 18 -24 Q 19 -34 0 -34 Q -19 -34 -18 -24 Z" fill="#fbbf24" stroke="#92400e" stroke-width="2" />
                   <path id="scarf-tail" d="M -8 -20 Q -20 -6 -16 14 Q -8 16 -5 12 Q -9 -4 -2 -16 Z" fill="#f59e0b" stroke="#92400e" stroke-width="1.8" />
@@ -440,48 +430,42 @@
 
               <!-- Голова -->
               <g id="head-group" transform="translate(0, -150)">
-                <!-- Пучок -->
                 <g transform="translate(-21, -9)">
                   <circle cx="-8" cy="0" r="14" fill="url(#hairGrad)" stroke="#2e1065" stroke-width="2" />
                   <path d="M -17 -6 Q -30 -14 -24 -2" fill="none" stroke="#7e22ce" stroke-width="3" stroke-linecap="round" />
                   <ellipse cx="3" cy="2" rx="4" ry="8" fill="#fb7185" stroke="#881337" stroke-width="1.5" />
                 </g>
-                <!-- Обличчя -->
                 <circle cx="1" cy="0" r="25" fill="url(#skinGrad)" stroke="#9a3412" stroke-width="2.2" />
-                <!-- Волосся -->
                 <path d="M -23 -3 C -24 -26 18 -30 25 -8 C 14 -12 2 -13 -10 -5 C -14 3 -18 6 -23 -3 Z" fill="url(#hairGrad)" stroke="#2e1065" stroke-width="2" />
-                <!-- Шапка-вушанка (опція) -->
                 <g id="acc-ushanka" style="display:none">
                   <path d="M -26 -8 Q 0 -38 26 -8 L 28 2 L -28 2 Z" fill="#78350f" stroke="#451a03" stroke-width="2" />
                   <rect x="-25" y="-12" width="50" height="14" rx="6" fill="#fef3c7" stroke="#92400e" stroke-width="1.8" />
                   <rect x="-28" y="-2" width="11" height="24" rx="5" fill="#78350f" stroke="#451a03" stroke-width="1.8" />
                 </g>
-                <!-- Рум'янець -->
                 <ellipse id="blush-l" cx="-4" cy="9" rx="7" ry="4.5" fill="#fb7185" opacity="0.5" />
                 <ellipse id="blush-r" cx="19" cy="9" rx="6.5" ry="4" fill="#fb7185" opacity="0.5" />
-                <!-- Очі звичайні -->
                 <g id="eyes-normal">
                   <ellipse cx="1" cy="-1" rx="5" ry="6" fill="#fff" stroke="#1e293b" stroke-width="1.6" />
                   <circle cx="2.5" cy="-1" r="2.7" fill="#0f172a" />
                   <ellipse cx="16" cy="-1" rx="4.8" ry="5.5" fill="#fff" stroke="#1e293b" stroke-width="1.6" />
                   <circle cx="17.5" cy="-1" r="2.5" fill="#0f172a" />
                 </g>
-                <!-- Очі-спіральки -->
+                <g id="eyes-squint" style="display:none">
+                  <path d="M -3 -1 L 5 -1" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round" />
+                  <path d="M 12 -1 L 20 -1" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round" />
+                </g>
                 <g id="eyes-dizzy" style="display:none">
                   <path d="M 1 -1 m -4.5 0 a 4.5 4.5 0 1 0 9 0 a 3 3 0 1 0 -6 0" fill="none" stroke="#0f172a" stroke-width="1.8" />
                   <path d="M 16 -1 m -4.5 0 a 4.5 4.5 0 1 0 9 0 a 3 3 0 1 0 -6 0" fill="none" stroke="#0f172a" stroke-width="1.8" />
                 </g>
-                <!-- Окуляри (опція, злітають при падінні) -->
                 <g id="acc-glasses" style="display:none">
                   <rect x="-7" y="-7" width="14" height="10" rx="3" fill="#0f172a" stroke="#facc15" stroke-width="1.5" />
                   <rect x="10" y="-7" width="13" height="10" rx="3" fill="#0f172a" stroke="#facc15" stroke-width="1.5" />
                   <line x1="7" y1="-2" x2="10" y2="-2" stroke="#facc15" stroke-width="1.8" />
                 </g>
-                <!-- Рот -->
                 <path id="vika-mouth" d="M 2 13 Q 9 18 16 12" fill="none" stroke="#7f1d1d" stroke-width="2.2" stroke-linecap="round" />
               </g>
 
-              <!-- Зірочки запаморочення -->
               <g id="dizzy-stars" transform="translate(0, -190)" opacity="0" pointer-events="none"></g>
 
               <!-- Права рука з пляшкою -->
@@ -489,7 +473,6 @@
                 <path d="M 0 0 L 0 29" stroke="#f43f5e" stroke-width="14" stroke-linecap="round" />
                 <g id="forearm-r" transform="translate(0, 27)">
                   <path d="M 0 0 L 0 26" stroke="#fb7185" stroke-width="12" stroke-linecap="round" />
-                  <!-- Пляшка (клікабельна!) -->
                   <g id="bottle-group" class="clickable" transform="translate(3, 28) rotate(-22)">
                     <path d="M -11 0 L -11 20 C -11 26 -9 28 -4 28 L 4 28 C 9 28 11 26 11 20 L 11 0 C 11 -7 5 -11 4 -17 L -4 -17 C -5 -11 -11 -7 -11 0 Z" fill="url(#bottleGlassGrad)" stroke="#064e3b" stroke-width="2" />
                     <g clip-path="url(#bottleClip)">
@@ -509,30 +492,71 @@
             </g>
           </g>
 
-          <!-- 8. ПОГОДА (ДОЩ / СНІГ / ЛИСТЯ) -->
+          <!-- 7. ПОГОДА, ЧАСТИНКИ ТА СЛОВА В НЕБІ -->
           <g id="weather-layer" pointer-events="none"></g>
-
-          <!-- 9. ЧАСТИНКИ ТА КОРОТКІ ЗВУКОВІ СЛОВА ВИСОКО В НЕБІ (БЕЗ ПЕРЕКРИТТЯ ГОЛІВ) -->
           <g id="particles-layer" pointer-events="none"></g>
           <g id="sfx-sky-layer" pointer-events="none"></g>
+
+          <!-- 8. КОМПАКТНА КАРТКА СТАРТУ / GAME OVER У ВІЛЬНОМУ НЕБІ (НЕ ПЕРЕКРИВАЄ ВІКУ ЧИ ПЕРЕШКОДИ) -->
+          <g id="dino-start-banner" transform="translate(600, 56)" class="clickable" style="display:none">
+            <rect x="-255" y="-34" width="510" height="68" rx="18" fill="#0f172a" fill-opacity="0.88" stroke="#38bdf8" stroke-width="2" />
+            <text x="-216" y="7" font-size="26">📡</text>
+            <text x="12" y="-5" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="18" fill="#f8fafc">ОФЛАЙН-ЗАБІГ: ВІКА DINO</text>
+            <text x="12" y="17" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12.5" fill="#93c5fd">Натисни ПРОБІЛ / ↑ або тапни сцену, щоб бігти</text>
+          </g>
+
+          <g id="dino-gameover-banner" transform="translate(600, 62)" style="display:none">
+            <rect x="-280" y="-44" width="560" height="88" rx="20" fill="#0f172a" fill-opacity="0.93" stroke="#fb7185" stroke-width="2.5" />
+            <text x="-25" y="-12" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="19" fill="#fda4af">НЕМАЄ ЗВ'ЯЗКУ... З РІВНОВАГОЮ</text>
+            <text id="gameover-summary" x="-25" y="16" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="800" font-size="13" fill="#e2e8f0">Рахунок: 0 • HI: 0 • Стрибки: 0 • Пляшки: 0</text>
+            <g id="gameover-retry-btn" class="clickable" transform="translate(222, 0)">
+              <circle r="24" fill="#10b981" stroke="#ecfdf5" stroke-width="2.5" />
+              <text x="0" y="7" text-anchor="middle" font-size="22" font-weight="900" fill="#052e16">↻</text>
+            </g>
+          </g>
         </g>
       </svg>
     </main>
 
-    <!-- ==================== 3. ВИДІЛЕНА ПАНЕЛЬ СУБТИТРІВ (СУВОРО ПОЗА SVG І ПІД НИМ) ==================== -->
-    <section aria-live="polite" class="panel-card rounded-2xl px-3.5 sm:px-5 py-3 min-h-[72px] flex items-center justify-between gap-3">
+    <!-- ==================== 3. ШВИДКІ ІГРОВІ КНОПКИ (ЗАВЖДИ ДОСТУПНІ НА ПК І МОБІЛЬНИХ) ==================== -->
+    <section class="panel-card rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button id="pad-jump" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm transition select-none">
+          ▲ Стрибок <span class="hidden sm:inline opacity-80">(Пробіл / ↑)</span>
+        </button>
+        <button id="pad-duck" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm transition select-none">
+          ▼ Пригнутись <span class="hidden sm:inline opacity-80">(↓)</span>
+        </button>
+        <button id="pad-flip" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold text-xs sm:text-sm transition">
+          🍾 Фліп (B)
+        </button>
+        <button id="pad-fall" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-bold text-xs sm:text-sm transition">
+          🤕 Падіння (F)
+        </button>
+        <button id="pad-restart" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm transition">
+          ↻ Рестарт (R)
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-xl p-0.5 text-[11px] font-extrabold">
+        <button id="hp-btn-1" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition">1HP (Класика)</button>
+        <button id="hp-btn-3" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 transition">3HP (Веселий)</button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. ВИДІЛЕНА ПАНЕЛЬ СУБТИТРІВ (СУВОРО ПОЗА SVG) ==================== -->
+    <section aria-live="polite" class="panel-card rounded-2xl px-3.5 sm:px-5 py-2.5 min-h-[64px] flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0 flex-1">
-        <span id="sub-speaker" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-black tracking-wide bg-rose-500/20 text-rose-300 border border-rose-400/40">
-          ВІКА
+        <span id="sub-speaker" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-black tracking-wide bg-sky-500/20 text-sky-300 border border-sky-400/40">
+          ГРА
         </span>
         <p id="sub-text" class="text-slate-100 font-semibold leading-snug text-sm sm:text-base sub-animate">
-          Та я рівно йду! Земля просто трохи хвиляста сьогодні...
+          Режим Chrome Dino готовий! Тисни ПРОБІЛ / ↑ або кнопку «Стрибок», щоб почати забіг!
         </p>
       </div>
 
-      <!-- Міні-контроли субтитрів -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="sub-toggle" title="Увімкнути/вимкнути субтитри" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-[11px] font-bold text-emerald-300">
+        <button id="sub-toggle" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-[11px] font-bold text-emerald-300">
           СС: УВІМК
         </button>
         <div class="hidden sm:flex items-center bg-slate-900 border border-slate-700 rounded-lg p-0.5 text-[11px] font-bold">
@@ -540,15 +564,14 @@
           <button data-size="md" class="sub-size-btn px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950">M</button>
           <button data-size="lg" class="sub-size-btn px-1.5 py-0.5 rounded text-slate-400 hover:text-white">L</button>
         </div>
-        <button id="sub-history-btn" title="Відкрити журнал реплік" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-[11px] font-bold text-slate-200">
+        <button id="sub-history-btn" title="Відкрити журнал" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-[11px] font-bold text-slate-200">
           📜
         </button>
       </div>
     </section>
 
-    <!-- ==================== 4. ІНТЕРАКТИВНА ПАНЕЛЬ З 4 ВКЛАДКАМИ ==================== -->
+    <!-- ==================== 5. ПАНЕЛЬ КЕРУВАННЯ НА 4 ВКЛАДКИ ==================== -->
     <section id="controls-deck" class="panel-card rounded-3xl overflow-hidden">
-      <!-- Навігація вкладок -->
       <div class="flex overflow-x-auto border-b border-slate-700/70 bg-slate-900/60 p-1.5 gap-1">
         <button data-tab="tab-controls" class="tab-btn flex-1 min-w-[115px] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 transition">
           🎮 Керування
@@ -559,18 +582,16 @@
         <button data-tab="tab-style" class="tab-btn flex-1 min-w-[130px] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 transition">
           👗 Образ і Пляшка
         </button>
-        <button data-tab="tab-log" class="tab-btn flex-1 min-w-[150px] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 transition">
+        <button data-tab="tab-log" class="tab-btn flex-1 min-w-[155px] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 transition">
           🏆 Журнал і Досягнення
         </button>
       </div>
 
-      <!-- Контент вкладок -->
       <div class="p-4 sm:p-5">
-
         <!-- ВКЛАДКА 1: КЕРУВАННЯ -->
         <div id="tab-controls" class="tab-pane space-y-4">
           <div class="flex flex-wrap gap-2">
-            <button id="act-fall" class="px-4 py-2 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-400 hover:to-orange-400 text-white font-extrabold text-xs sm:text-sm active:scale-95 transition">
+            <button id="act-fall" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 text-white font-extrabold text-xs sm:text-sm active:scale-95 transition">
               💥 Впасти (F)
             </button>
             <button id="act-gulp" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm active:scale-95 transition">
@@ -582,41 +603,50 @@
             <button id="act-dance" class="px-3.5 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-bold text-xs sm:text-sm active:scale-95 transition">
               💃 Танцювати (D)
             </button>
-            <button id="act-jump" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs sm:text-sm active:scale-95 transition">
-              🦘 Підскочити (J)
-            </button>
             <button id="act-up" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs sm:text-sm active:scale-95 transition">
               🧍 Піднятись (U)
             </button>
-            <button id="act-flip" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm active:scale-95 transition">
-              🔄 Крутити пляшку (B)
+            <button id="btn-autofall" class="px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold text-xs transition">
+              Авто-падіння: УВІМК
+            </button>
+            <button id="btn-slowmo" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-300 font-bold text-xs transition">
+              Slow-Mo: ВИМК
             </button>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-3 border-t border-slate-700/60">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-700/60">
             <div class="space-y-1.5">
               <div class="flex justify-between text-xs font-bold">
-                <label for="slider-wobble" class="text-slate-300">Хиткість</label>
-                <span id="val-wobble" class="text-emerald-300 tabular-nums">55%</span>
+                <label for="slider-wobble" class="text-slate-300">Хиткість (у раннері додає нахил камери)</label>
+                <span id="val-wobble" class="text-emerald-300 tabular-nums">40%</span>
               </div>
-              <input id="slider-wobble" type="range" min="0" max="100" value="55" class="w-full" />
+              <input id="slider-wobble" type="range" min="0" max="100" value="40" class="w-full" />
             </div>
 
             <div class="space-y-1.5">
               <div class="flex justify-between text-xs font-bold">
-                <label for="slider-speed" class="text-slate-300">Швидкість</label>
+                <label for="slider-speed" class="text-slate-300">Базова швидкість / множник</label>
                 <span id="val-speed" class="text-emerald-300 tabular-nums">1.0x</span>
               </div>
-              <input id="slider-speed" type="range" min="0.5" max="2.5" step="0.1" value="1.0" class="w-full" />
+              <input id="slider-speed" type="range" min="0.6" max="2.0" step="0.1" value="1.0" class="w-full" />
             </div>
+          </div>
 
-            <div class="flex items-center gap-2">
-              <button id="btn-autofall" class="flex-1 px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold text-xs transition">
-                Авто-падіння: УВІМК
-              </button>
-              <button id="btn-slowmo" class="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-300 font-bold text-xs transition">
-                Slow-Mo (S): ВИМК
-              </button>
+          <div class="space-y-2 pt-3 border-t border-slate-700/60">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-300">Спавн перешкод (для режиму Анімації або клікни по тротуару):</span>
+              <div class="flex gap-1.5">
+                <button id="btn-obs-random" class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold">🎲 Випадкова</button>
+                <button id="btn-obs-clear" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-300 text-xs font-bold">🧹 Очистити</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-6 gap-1.5">
+              <button data-obs="banana" class="obs-btn px-2 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950">🍌 Банан</button>
+              <button data-obs="cone" class="obs-btn px-2 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">🚧 Конус</button>
+              <button data-obs="crate" class="obs-btn px-2 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">📦 Ящик</button>
+              <button data-obs="trash" class="obs-btn px-2 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">🗑 Бак</button>
+              <button data-obs="puddle" class="obs-btn px-2 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">💧 Калюжа</button>
+              <button data-obs="pigeon_air" class="obs-btn px-2 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">🕊 Голуб (верх)</button>
             </div>
           </div>
         </div>
@@ -628,8 +658,8 @@
               <span class="block text-xs font-bold text-slate-300">Тема освітлення</span>
               <div class="grid grid-cols-3 gap-1.5">
                 <button data-theme="night" class="theme-btn px-3 py-2 rounded-xl text-xs font-bold bg-indigo-500 text-white">🌙 Ніч</button>
-                <button data-theme="sunset" class="theme-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">🌅 Захід</button>
-                <button data-theme="day" class="theme-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">☀️ День</button>
+                <button data-theme="sunset" class="theme-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">🌅 Захід</button>
+                <button data-theme="day" class="theme-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">☀️ День</button>
               </div>
             </div>
 
@@ -637,29 +667,26 @@
               <span class="block text-xs font-bold text-slate-300">Погода</span>
               <div class="grid grid-cols-4 gap-1.5">
                 <button data-weather="clear" class="weather-btn px-2 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950">Ясно</button>
-                <button data-weather="rain" class="weather-btn px-2 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">🌧 Дощ</button>
-                <button data-weather="snow" class="weather-btn px-2 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">❄ Сніг</button>
-                <button data-weather="wind" class="weather-btn px-2 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">💨 Вітер</button>
+                <button data-weather="rain" class="weather-btn px-2 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">🌧 Дощ</button>
+                <button data-weather="snow" class="weather-btn px-2 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">❄ Сніг</button>
+                <button data-weather="wind" class="weather-btn px-2 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300">💨 Вітер</button>
               </div>
             </div>
           </div>
 
-          <div class="space-y-2 pt-3 border-t border-slate-700/60">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold text-slate-300">Вибір перешкоди (або клікни прямо по тротуару!):</span>
-              <div class="flex gap-1.5">
-                <button id="btn-obs-random" class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold">🎲 Випадкова перешкода</button>
-                <button id="btn-obs-clear" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-300 text-xs font-bold">🧹 Очистити тротуар</button>
-                <button id="btn-traffic" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">🚕 Трафік: УВІМК</button>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
-              <button data-obs="banana" class="obs-btn px-2.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950">🍌 Банан</button>
-              <button data-obs="puddle" class="obs-btn px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">💧 Калюжа</button>
-              <button data-obs="brick" class="obs-btn px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">🧱 Цегла</button>
-              <button data-obs="manhole" class="obs-btn px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">🕳 Люк</button>
-              <button data-obs="bottle" class="obs-btn px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">🍾 Пляшка</button>
-            </div>
+          <div class="flex flex-wrap gap-2 pt-3 border-t border-slate-700/60">
+            <button id="btn-retro-bw" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 text-xs font-bold">
+              🖤 Ч/Б Ретро (Offline Dino): ВИМК
+            </button>
+            <button id="btn-autocycle" class="px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">
+              🌓 Авто-цикл дня (кожні 700 очок): УВІМК
+            </button>
+            <button id="btn-traffic" class="px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">
+              🚕 Таксі: УВІМК
+            </button>
+            <button id="btn-cat-toggle" class="px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">
+              🐱 Кіт: УВІМК
+            </button>
           </div>
         </div>
 
@@ -690,7 +717,7 @@
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-3 border-t border-slate-700/60 items-center">
             <div class="space-y-1.5">
               <div class="flex justify-between text-xs font-bold">
-                <label for="slider-vol" class="text-slate-300">Гучність</label>
+                <label for="slider-vol" class="text-slate-300">Гучність звуків</label>
                 <span id="val-vol" class="text-sky-300 tabular-nums">75%</span>
               </div>
               <input id="slider-vol" type="range" min="0" max="100" value="75" class="w-full" />
@@ -698,7 +725,7 @@
 
             <div class="flex flex-wrap gap-2">
               <button id="btn-music" class="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-300 font-bold text-xs">
-                🎵 Фонова мелодія: ВИМК
+                🎵 Мелодія: ВИМК
               </button>
               <button id="btn-zoom" class="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-300 font-bold text-xs">
                 🎥 Загальний план
@@ -711,31 +738,26 @@
           </div>
         </div>
 
-        <!-- ВКЛАДКА 4: ЖУРНАЛ І ДОСЯГНЕННЯ -->
+        <!-- ВКЛАДКА 4: ЖУРНАЛ І ДОСЯГНЕННЯ (12 ШТ.) -->
         <div id="tab-log" class="tab-pane hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="space-y-2">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Досягнення (<span id="ach-count-tab">0</span>/8)</h2>
-            <div id="achievements-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Досягнення (<span id="ach-count-tab">0</span>/12)</h2>
+            <div id="achievements-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto nice-scroll pr-1"></div>
           </div>
 
           <div class="space-y-2 flex flex-col">
             <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Журнал субтитрів</h2>
             <div id="transcript-log" class="nice-scroll bg-slate-950/70 border border-slate-700/70 rounded-2xl p-3 h-48 overflow-y-auto space-y-1.5 text-xs"></div>
-            <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-400 pt-1">
-              <span><kbd class="px-1 rounded bg-slate-800 border border-slate-600 text-slate-200">Пробіл</kbd> пауза</span>
-              <span><kbd class="px-1 rounded bg-slate-800 border border-slate-600 text-slate-200">F</kbd> впасти</span>
-              <span><kbd class="px-1 rounded bg-slate-800 border border-slate-600 text-slate-200">G</kbd> ковток</span>
-              <span><kbd class="px-1 rounded bg-slate-800 border border-slate-600 text-slate-200">N</kbd> налити</span>
-              <span><kbd class="px-1 rounded bg-slate-800 border border-slate-600 text-slate-200">D</kbd> танець</span>
-              <span><kbd class="px-1 rounded bg-slate-800 border border-slate-600 text-slate-200">J</kbd> стрибок</span>
-              <span><kbd class="px-1 rounded bg-slate-800 border border-slate-600 text-slate-200">U</kbd> вставати</span>
+            <div class="flex flex-wrap gap-x-2.5 gap-y-1 text-[11px] text-slate-400 pt-1">
+              <span><kbd class="px-1 rounded bg-slate-800 border border-slate-600 text-slate-200">Пробіл/↑/W</kbd> стрибок</span>
+              <span><kbd class="px-1 rounded bg-slate-800 border border-slate-600 text-slate-200">↓/S</kbd> пригнутись / fast-fall</span>
               <span><kbd class="px-1 rounded bg-slate-800 border border-slate-600 text-slate-200">B</kbd> фліп</span>
-              <span><kbd class="px-1 rounded bg-slate-800 border border-slate-600 text-slate-200">S</kbd> slow-mo</span>
-              <span><kbd class="px-1 rounded bg-slate-800 border border-slate-600 text-slate-200">R</kbd> скинути</span>
+              <span><kbd class="px-1 rounded bg-slate-800 border border-slate-600 text-slate-200">F</kbd> падіння</span>
+              <span><kbd class="px-1 rounded bg-slate-800 border border-slate-600 text-slate-200">P</kbd> пауза</span>
+              <span><kbd class="px-1 rounded bg-slate-800 border border-slate-600 text-slate-200">R</kbd> рестарт</span>
             </div>
           </div>
         </div>
-
       </div>
     </section>
   </div>
@@ -749,8 +771,9 @@
         if (parent) parent.appendChild(n);
         return n;
       }
+      const pad5 = (n) => String(Math.min(99999, Math.max(0, Math.floor(n)))).padStart(5, '0');
 
-      // ==================== ЗВУК ТА ФОНОВА МЕЛОДІЯ (Web Audio API) ====================
+      // ==================== 8-БІТ / WEB AUDIO ЗВУК ====================
       const AudioEngine = {
         ctx: null,
         master: null,
@@ -775,7 +798,7 @@
           this.volume = v;
           if (this.master) this.master.gain.value = v;
         },
-        tone(freqStart, freqEnd, dur, type = 'sine', gainPeak = 0.14, delay = 0) {
+        tone(f0, f1, dur, type = 'sine', gainPeak = 0.14, delay = 0) {
           if (!this.sfxEnabled) return;
           const ctx = this.ensure();
           if (!ctx) return;
@@ -783,26 +806,30 @@
           const o = ctx.createOscillator();
           const g = ctx.createGain();
           o.type = type;
-          o.frequency.setValueAtTime(freqStart, t);
-          o.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), t + dur);
+          o.frequency.setValueAtTime(f0, t);
+          o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
           g.gain.setValueAtTime(0.001, t);
-          g.gain.linearRampToValueAtTime(gainPeak, t + 0.015);
+          g.gain.linearRampToValueAtTime(gainPeak, t + 0.012);
           g.gain.exponentialRampToValueAtTime(0.001, t + dur);
           o.connect(g);
           g.connect(this.master);
           o.start(t);
           o.stop(t + dur + 0.02);
         },
-        step() { this.tone(110 + Math.random() * 25, 45, 0.06, 'triangle', 0.07); },
-        hiccup() { this.tone(280, 620, 0.06, 'sine', 0.12); this.tone(540, 320, 0.08, 'sine', 0.08, 0.06); },
-        gulp() { this.tone(180, 340, 0.08, 'sine', 0.12); this.tone(160, 300, 0.08, 'sine', 0.12, 0.12); },
-        whistle() { this.tone(820, 180, 0.4, 'sine', 0.11); },
-        thud() { this.tone(160, 34, 0.24, 'sine', 0.28); },
-        glass() { this.tone(1750, 1420, 0.2, 'sine', 0.06); this.tone(2320, 1980, 0.25, 'sine', 0.05, 0.04); },
-        pop() { this.tone(220, 740, 0.09, 'triangle', 0.16); },
-        meow() { this.tone(540, 860, 0.14, 'triangle', 0.1); this.tone(820, 440, 0.22, 'triangle', 0.09, 0.13); },
-        horn() { this.tone(415, 410, 0.14, 'sawtooth', 0.06); this.tone(415, 410, 0.14, 'sawtooth', 0.06, 0.19); },
-        chime() { this.tone(660, 660, 0.12, 'sine', 0.08); this.tone(880, 880, 0.18, 'sine', 0.08, 0.09); },
+        dinoJump() { this.tone(310, 680, 0.11, 'square', 0.065); },
+        dinoLand() { this.tone(120, 48, 0.08, 'triangle', 0.12); },
+        dino100() { this.tone(587, 587, 0.09, 'square', 0.06); this.tone(880, 880, 0.16, 'square', 0.06, 0.09); },
+        bonusPickup() { this.tone(523, 523, 0.08, 'triangle', 0.11); this.tone(659, 659, 0.08, 'triangle', 0.11, 0.06); this.tone(1046, 1046, 0.16, 'triangle', 0.12, 0.12); },
+        gameOver() { this.tone(330, 290, 0.15, 'sawtooth', 0.09); this.tone(260, 220, 0.16, 'sawtooth', 0.09, 0.15); this.tone(190, 120, 0.34, 'sawtooth', 0.1, 0.3); },
+        step() { this.tone(110 + Math.random() * 25, 45, 0.05, 'triangle', 0.055); },
+        hiccup() { this.tone(280, 620, 0.06, 'sine', 0.1); this.tone(540, 320, 0.08, 'sine', 0.07, 0.06); },
+        gulp() { this.tone(180, 340, 0.08, 'sine', 0.11); this.tone(160, 300, 0.08, 'sine', 0.11, 0.12); },
+        whistle() { this.tone(820, 180, 0.36, 'sine', 0.1); },
+        thud() { this.tone(160, 34, 0.22, 'sine', 0.26); },
+        glass() { this.tone(1750, 1420, 0.18, 'sine', 0.06); this.tone(2320, 1980, 0.22, 'sine', 0.05, 0.04); },
+        meow() { this.tone(540, 860, 0.12, 'triangle', 0.09); this.tone(820, 440, 0.2, 'triangle', 0.08, 0.12); },
+        horn() { this.tone(415, 410, 0.12, 'sawtooth', 0.05); this.tone(415, 410, 0.12, 'sawtooth', 0.05, 0.17); },
+        chime() { this.tone(660, 660, 0.11, 'sine', 0.08); this.tone(880, 880, 0.16, 'sine', 0.08, 0.09); },
         toggleMusic(on) {
           this.musicEnabled = on;
           if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
@@ -820,17 +847,18 @@
               o.frequency.setValueAtTime(f, t);
               g.gain.setValueAtTime(0.001, t);
               g.gain.linearRampToValueAtTime(0.045, t + 0.02);
-              g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+              g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
               o.connect(g);
               g.connect(this.master);
               o.start(t);
-              o.stop(t + 0.26);
-            }, 340);
+              o.stop(t + 0.24);
+            }, 320);
           }
         }
       };
 
-      // ==================== ПОБУДОВА БАГАТОШАРОВОЇ СЦЕНИ ====================
+      // ==================== ПОБУДОВА СЦЕНИ ====================
+      const sceneSvg = document.getElementById('scene');
       const starsLayer = document.getElementById('stars-layer');
       const cloudsLayer = document.getElementById('clouds-layer');
       const farBuildingsLayer = document.getElementById('far-buildings-layer');
@@ -842,104 +870,82 @@
       const streetPropsLayer = document.getElementById('street-props-layer');
       const lampGlowsLayer = document.getElementById('lamp-glows-layer');
       const dizzyStarsLayer = document.getElementById('dizzy-stars');
+      const bonusLayer = document.getElementById('bonus-layer');
       const obstaclesLayer = document.getElementById('obstacles-layer');
       const weatherLayer = document.getElementById('weather-layer');
       const particlesLayer = document.getElementById('particles-layer');
       const sfxSkyLayer = document.getElementById('sfx-sky-layer');
 
-      // Зірки
       for (let i = 0; i < 40; i++) {
-        el('circle', {
-          cx: Math.random() * 1200,
-          cy: Math.random() * 180,
-          r: 1 + Math.random() * 1.8,
-          fill: '#fef9c3',
-          opacity: (0.35 + Math.random() * 0.65).toFixed(2)
-        }, starsLayer);
+        el('circle', { cx: Math.random() * 1200, cy: Math.random() * 165, r: 1 + Math.random() * 1.7, fill: '#fef9c3', opacity: (0.35 + Math.random() * 0.65).toFixed(2) }, starsLayer);
       }
-
-      // Хмари
       for (let copy = 0; copy < 2; copy++) {
         const bx = copy * 1200;
-        [{ x: 200, y: 72, s: 1 }, { x: 600, y: 54, s: 0.85 }, { x: 960, y: 95, s: 1.1 }].forEach(c => {
+        [{ x: 200, y: 66, s: 1 }, { x: 600, y: 48, s: 0.85 }, { x: 960, y: 84, s: 1.05 }].forEach(c => {
           const g = el('g', { transform: `translate(${bx + c.x}, ${c.y}) scale(${c.s})` }, cloudsLayer);
-          el('ellipse', { cx: 0, cy: 0, rx: 52, ry: 16, fill: '#cbd5e1' }, g);
-          el('ellipse', { cx: -24, cy: -6, rx: 28, ry: 14, fill: '#e2e8f0' }, g);
-          el('ellipse', { cx: 22, cy: -8, rx: 32, ry: 14, fill: '#e2e8f0' }, g);
+          el('ellipse', { cx: 0, cy: 0, rx: 52, ry: 15, fill: '#cbd5e1' }, g);
+          el('ellipse', { cx: -24, cy: -6, rx: 28, ry: 13, fill: '#e2e8f0' }, g);
+          el('ellipse', { cx: 22, cy: -8, rx: 30, ry: 13, fill: '#e2e8f0' }, g);
         });
       }
-
-      // Будівлі
       function buildBuildings(layer, wMin, wMax, hMin, hMax, color, winColor) {
         let x = 0;
         while (x < 2400) {
           const w = wMin + ((x * 37) % (wMax - wMin));
           const h = hMin + ((x * 73) % (hMax - hMin));
-          el('rect', { x, y: 316 - h, width: w + 1, height: h, fill: color, rx: 3 }, layer);
-          for (let wy = 316 - h + 18; wy < 292; wy += 24) {
+          el('rect', { x, y: 284 - h, width: w + 1, height: h, fill: color, rx: 3 }, layer);
+          for (let wy = 284 - h + 16; wy < 262; wy += 22) {
             for (let wx = x + 10; wx < x + w - 16; wx += 20) {
               if (((wx * 13 + wy * 7) % 9) > 3) {
-                el('rect', { x: wx, y: wy, width: 9, height: 12, rx: 1.5, fill: winColor, opacity: 0.78 }, layer);
+                el('rect', { x: wx, y: wy, width: 9, height: 11, rx: 1.5, fill: winColor, opacity: 0.78 }, layer);
               }
             }
           }
           x += w + 8;
         }
       }
-      buildBuildings(farBuildingsLayer, 70, 120, 110, 200, '#172038', '#fde68a');
-      buildBuildings(midBuildingsLayer, 90, 150, 75, 145, '#1e293b', '#fcd34d');
+      buildBuildings(farBuildingsLayer, 70, 120, 95, 175, '#172038', '#fde68a');
+      buildBuildings(midBuildingsLayer, 90, 150, 65, 125, '#1e293b', '#fcd34d');
 
-      // Кафе з неоновою вивіскою «БАР «У ВІКИ»»
       for (let copy = 0; copy < 2; copy++) {
-        const g = el('g', { transform: `translate(${copy * 1200 + 260}, 316)` }, cafeLayer);
-        el('rect', { x: -110, y: -112, width: 220, height: 112, fill: '#312e81', stroke: '#1e1b4b', 'stroke-width': 3, rx: 4 }, g);
-        el('rect', { x: -94, y: -56, width: 118, height: 50, fill: '#fde68a', opacity: 0.25, rx: 4 }, g);
-        el('rect', { x: 42, y: -64, width: 46, height: 64, fill: '#78350f', stroke: '#451a03', 'stroke-width': 2.5, rx: 3 }, g);
-        // Неонова вивіска
+        const g = el('g', { transform: `translate(${copy * 1200 + 260}, 284)` }, cafeLayer);
+        el('rect', { x: -110, y: -102, width: 220, height: 102, fill: '#312e81', stroke: '#1e1b4b', 'stroke-width': 3, rx: 4 }, g);
+        el('rect', { x: -94, y: -50, width: 118, height: 44, fill: '#fde68a', opacity: 0.25, rx: 4 }, g);
+        el('rect', { x: 42, y: -58, width: 46, height: 58, fill: '#78350f', stroke: '#451a03', 'stroke-width': 2.5, rx: 3 }, g);
         const sign = el('g', { class: 'neon-sign' }, g);
-        el('rect', { x: -96, y: -100, width: 192, height: 28, rx: 6, fill: '#0f172a', stroke: '#f43f5e', 'stroke-width': 2.5 }, sign);
-        const txt = el('text', { x: 0, y: -81, 'text-anchor': 'middle', 'font-family': 'Nunito, sans-serif', 'font-weight': 900, 'font-size': 13, fill: '#fda4af' }, sign);
+        el('rect', { x: -96, y: -92, width: 192, height: 26, rx: 6, fill: '#0f172a', stroke: '#f43f5e', 'stroke-width': 2.5 }, sign);
+        const txt = el('text', { x: 0, y: -74, 'text-anchor': 'middle', 'font-family': 'Nunito, sans-serif', 'font-weight': 900, 'font-size': 12.5, fill: '#fda4af' }, sign);
         txt.textContent = 'БАР «У ВІКИ» • 24/7';
       }
 
-      // Дерева
       for (let x = 50; x < 2400; x += 260) {
-        const g = el('g', { transform: `translate(${x}, 316)` }, treesLayer);
-        el('rect', { x: -6, y: -48, width: 12, height: 48, rx: 3, fill: '#422006' }, g);
-        el('circle', { cx: 0, cy: -64, r: 28, fill: '#15803d' }, g);
-        el('circle', { cx: -18, cy: -52, r: 18, fill: '#166534' }, g);
-        el('circle', { cx: 18, cy: -50, r: 20, fill: '#14532d' }, g);
+        const g = el('g', { transform: `translate(${x}, 284)` }, treesLayer);
+        el('rect', { x: -6, y: -44, width: 12, height: 44, rx: 3, fill: '#422006' }, g);
+        el('circle', { cx: 0, cy: -58, r: 26, fill: '#15803d' }, g);
+        el('circle', { cx: -16, cy: -48, r: 17, fill: '#166534' }, g);
+        el('circle', { cx: 16, cy: -46, r: 18, fill: '#14532d' }, g);
       }
-
-      // Розмітка дороги та тротуару
       for (let x = 0; x < 2400; x += 90) {
-        el('rect', { x, y: 338, width: 42, height: 4, rx: 2, fill: '#e2e8f0', opacity: 0.45 }, backRoadDashes);
+        el('rect', { x, y: 305, width: 42, height: 4, rx: 2, fill: '#e2e8f0', opacity: 0.45 }, backRoadDashes);
       }
       for (let x = 0; x < 2400; x += 80) {
-        el('line', { x1: x, y1: 356, x2: x - 20, y2: 436, stroke: '#1e293b', 'stroke-width': 2, opacity: 0.6 }, sidewalkDetails);
+        el('line', { x1: x, y1: 322, x2: x - 20, y2: 398, stroke: '#1e293b', 'stroke-width': 2, opacity: 0.6 }, sidewalkDetails);
       }
-
-      // Ліхтарі та лавка
-      const lampBulbs = [];
       for (let x = 180; x < 2400; x += 400) {
-        const lg = el('g', { transform: `translate(${x}, 362)` }, streetPropsLayer);
-        el('rect', { x: -4, y: -185, width: 8, height: 185, fill: '#334155', rx: 2 }, lg);
-        el('path', { d: 'M 0 -185 Q 0 -202 22 -202', fill: 'none', stroke: '#334155', 'stroke-width': 6, 'stroke-linecap': 'round' }, lg);
-        const bulb = el('ellipse', { cx: 22, cy: -195, rx: 10, ry: 4, fill: '#fef08a' }, lg);
-        lampBulbs.push(bulb);
-
-        el('polygon', { points: `${x + 12},168 ${x + 32},168 ${x + 115},430 ${x - 75},430`, fill: 'url(#lampGrad)' }, lampGlowsLayer);
-
+        const lg = el('g', { transform: `translate(${x}, 328)` }, streetPropsLayer);
+        el('rect', { x: -4, y: -165, width: 8, height: 165, fill: '#334155', rx: 2 }, lg);
+        el('path', { d: 'M 0 -165 Q 0 -180 22 -180', fill: 'none', stroke: '#334155', 'stroke-width': 6, 'stroke-linecap': 'round' }, lg);
+        el('ellipse', { cx: 22, cy: -173, rx: 10, ry: 4, fill: '#fef08a' }, lg);
+        el('polygon', { points: `${x + 12},156 ${x + 32},156 ${x + 115},395 ${x - 75},395`, fill: 'url(#lampGrad)' }, lampGlowsLayer);
         if ((x - 180) % 800 === 0) {
-          const bg = el('g', { transform: `translate(${x + 140}, 362)` }, streetPropsLayer);
-          el('rect', { x: -46, y: -42, width: 92, height: 14, rx: 3, fill: '#78350f', stroke: '#451a03', 'stroke-width': 2 }, bg);
-          el('rect', { x: -46, y: -24, width: 92, height: 10, rx: 3, fill: '#92400e', stroke: '#451a03', 'stroke-width': 2 }, bg);
-          el('rect', { x: -36, y: -42, width: 7, height: 44, fill: '#1e293b' }, bg);
-          el('rect', { x: 29, y: -42, width: 7, height: 44, fill: '#1e293b' }, bg);
+          const bg = el('g', { transform: `translate(${x + 140}, 328)` }, streetPropsLayer);
+          el('rect', { x: -44, y: -38, width: 88, height: 12, rx: 3, fill: '#78350f', stroke: '#451a03', 'stroke-width': 2 }, bg);
+          el('rect', { x: -44, y: -22, width: 88, height: 9, rx: 3, fill: '#92400e', stroke: '#451a03', 'stroke-width': 2 }, bg);
+          el('rect', { x: -34, y: -38, width: 7, height: 40, fill: '#1e293b' }, bg);
+          el('rect', { x: 27, y: -38, width: 7, height: 40, fill: '#1e293b' }, bg);
         }
       }
 
-      // Зірочки над головою
       const dizzyStars = [];
       for (let i = 0; i < 4; i++) {
         dizzyStars.push(el('path', {
@@ -948,23 +954,40 @@
         }, dizzyStarsLayer));
       }
 
-      // ==================== СТАН ====================
+      // ==================== СТАН ГРИ ТА АНІМАЦІЇ ====================
+      const HI_KEY = 'vika_dino_hi_v1';
+      let savedHi = 0;
+      try { savedHi = Number(localStorage.getItem(HI_KEY) || 0) || 0; } catch (_) {}
+
       const state = {
+        mode: 'dino', // 'dino' | 'anim'
+        dinoState: 'waiting', // 'waiting' | 'running' | 'gameover'
+        maxLives: 3,
+        lives: 3,
+        score: 0,
+        hiScore: savedHi,
+        lastMilestone100: 0,
+        lastCycle700: 0,
+        jumpsThisRun: 0,
+        ducksThisRun: 0,
+        collectedBottles: 0,
+
         phase: 'walking', // walking | dance | fall_fwd | fall_back | dizzy | getting_up
         paused: false,
-        wobble: 55,
+        wobble: 40,
         speed: 1.0,
         slowMo: false,
         autoFall: true,
+        autoCycle: true,
+        retroBW: false,
         theme: 'night',
         weather: 'clear',
         trafficEnabled: true,
-        bottleStyle: 'green',
+        catEnabled: true,
         acc: { scarf: true, ushanka: false, glasses: false, umbrella: false },
         selectedObs: 'banana',
         zoomFocus: false,
         subEnabled: true,
-        subSize: 'md',
 
         time: 0,
         phaseTime: 0,
@@ -977,83 +1000,62 @@
         liquidPct: 100,
         lastStepSide: 0,
 
-        vikaX: 380,
-        vikaY: 405,
+        vikaX: 260,
+        vikaY: 372,
         jumpOffset: 0,
         jumpVel: 0,
+        jumpHeld: false,
+        duckHeld: false,
+        coyoteTimer: 0,
+        jumpBuffer: 0,
+        squashX: 1,
+        squashY: 1,
+
         bottleFlipAngle: 0,
         bottleFlipVel: 0,
         bottleSlosh: 0,
         bottleSloshVel: 0,
         shakeTime: 0,
 
-        nextHiccupIn: 3.4,
-        nextQuoteIn: 4.5,
+        nextHiccupIn: 4.5,
         nextTaxiIn: 9,
         taxiX: 1400,
         taxiActive: false,
 
         catJump: 0,
         pigeonX: 820,
-        pigeonY: 412,
+        pigeonY: 378,
         pigeonScared: false,
         pigeonVy: 0,
 
-        nextObstacleId: 2,
+        nextObstacleId: 1,
         trippedIds: new Set(),
         postRecoverCooldown: 0,
-        obstacles: [{ id: 1, type: 'banana', x: 980, tripped: false, passed: false }]
+        obstacles: [],
+        bonuses: [],
+        dinoSpawnTimer: 1.4,
+        bonusSpawnTimer: 3.5
       };
 
       const speakerStyles = {
         'ВІКА': 'bg-rose-500/20 text-rose-300 border-rose-400/40',
         'КІТ': 'bg-amber-500/20 text-amber-300 border-amber-400/40',
         'ГОЛУБ': 'bg-slate-500/25 text-slate-200 border-slate-400/40',
-        'ОПОВІДАЧ': 'bg-sky-500/20 text-sky-300 border-sky-400/40'
+        'ГРА': 'bg-sky-500/20 text-sky-300 border-sky-400/40'
       };
 
       const quotes = {
-        walk: [
-          'Та я рівно йду! Земля просто хвиляста...',
-          'Ого, ліхтар мене ледь не збив!',
-          'Головне — тримати курс на холодильник.',
-          'Чому всі будинки так гойдаються?',
-          'Ще два квартали — і я вдома... мабуть.'
-        ],
-        hic: [
-          'Ік! Ой, це не я, це повітря!',
-          'Ік! Добрий вечір, шановний бордюр!',
-          'Хто ввімкнув режим вібрації?'
-        ],
-        fall_fwd: [
-          'Ой! Асфальт сам підбіг!',
-          'Рятуйте пляшку, я сама якось!',
-          'Хто тут гравітацію підкрутив?!'
-        ],
-        fall_back: [
-          'Класичний шпагат на банані!',
-          'Ууупс! Ноги пішли вперед без мене!'
-        ],
-        dizzy: [
-          'Зірочки над головою — гарна естетика.',
-          'Трохи полежу, тут непоганий сервіс.',
-          'Пляшка ціла? Значить усе добре!'
-        ],
-        getup: [
-          'Фух, знову в строю!',
-          'Цього разу точно не впаду... ну може.'
-        ],
-        gulp: [
-          'Трохи для балансу... ммм, пішло!',
-          'Ковточок сміливості!'
-        ],
-        empty: [
-          'Ой, хтось усе випив... треба нову!',
-          'Пляшка порожня, це трагедія!'
-        ]
+        hic: ['Ік! Ой, це не я, це повітря!', 'Ік! Добрий вечір, шановний бордюр!'],
+        fall_fwd: ['Ой! Асфальт сам підбіг!', 'Рятуйте пляшку, я сама якось!'],
+        fall_back: ['Класичний шпагат на банані!', 'Ууупс! Ноги пішли вперед без мене!'],
+        dizzy: ['Зірочки над головою — гарна естетика.', 'Пляшка ціла? Значить усе добре!'],
+        getup: ['Фух, знову в строю!', 'Цього разу точно добіжу!'],
+        gulp: ['Трохи для балансу... ммм!', 'Ковточок сміливості!'],
+        empty: ['Ой, хтось усе випив... треба нову!'],
+        milestone: ['Ого! Вже соточка пройдена!', 'Нічого собі швидкість, тримайтесь!', 'Так і до самого ранку добіжу!']
       };
 
-      // ==================== ДОСЯГНЕННЯ (8 ШТ.) ====================
+      // ==================== 12 ДОСЯГНЕНЬ ====================
       const achievements = [
         { id: 'first_fall', icon: '🤕', title: 'Перший політ', desc: 'Впасти вперше', done: false },
         { id: 'cat_shock', icon: '🐱', title: 'Кіт у шоці', desc: 'Налякати кота', done: false },
@@ -1062,7 +1064,11 @@
         { id: 'bottoms_up', icon: '🍾', title: 'До дна!', desc: 'Випити пляшку до 0%', done: false },
         { id: 'disco_star', icon: '💃', title: 'Зірка диско', desc: 'Станцювати на тротуарі', done: false },
         { id: 'parkour', icon: '🦘', title: 'Паркур через банан', desc: 'Перестрибнути перешкоду', done: false },
-        { id: 'rain_walk', icon: '🌧', title: 'Під зливою', desc: 'Пройтися в дощ', done: false }
+        { id: 'rain_walk', icon: '🌧', title: 'Під зливою', desc: 'Пройтися в дощ', done: false },
+        { id: 'offline_legend', icon: '🦖', title: 'Офлайн-легенда', desc: 'Набрати 500 очок у раннері', done: false },
+        { id: 'bottle_parkour', icon: '🏆', title: 'Паркур з пляшкою', desc: '15 стрибків за забіг', done: false },
+        { id: 'pigeon_ninja', icon: '🕊', title: 'Невидимка для голубів', desc: '5 пригинань під голубами', done: false },
+        { id: 'hyper_vika', icon: '⚡', title: 'Гіпер-Віка', desc: 'Набрати 1000 очок у раннері', done: false }
       ];
 
       function renderAchievements() {
@@ -1072,8 +1078,8 @@
         achievements.forEach(a => {
           if (a.done) doneCount++;
           const div = document.createElement('div');
-          div.className = `p-2.5 rounded-xl border flex items-center gap-2.5 ${a.done ? 'bg-amber-500/15 border-amber-400/40' : 'bg-slate-900/60 border-slate-700/60 opacity-55'}`;
-          div.innerHTML = `<span class="text-xl">${a.icon}</span><div class="min-w-0"><div class="text-xs font-extrabold ${a.done ? 'text-amber-200' : 'text-slate-300'} truncate">${a.title}</div><div class="text-[10px] text-slate-400 truncate">${a.desc}</div></div>`;
+          div.className = `p-2 rounded-xl border flex items-center gap-2 ${a.done ? 'bg-amber-500/15 border-amber-400/40' : 'bg-slate-900/60 border-slate-700/60 opacity-55'}`;
+          div.innerHTML = `<span class="text-lg">${a.icon}</span><div class="min-w-0"><div class="text-[11px] font-extrabold ${a.done ? 'text-amber-200' : 'text-slate-300'} truncate">${a.title}</div><div class="text-[10px] text-slate-400 truncate">${a.desc}</div></div>`;
           grid.appendChild(div);
         });
         document.getElementById('ach-count').textContent = doneCount;
@@ -1100,71 +1106,82 @@
         }, 3200);
       }
 
-      // ==================== СУБТИТРИ ТА ЖУРНАЛ ====================
+      // ==================== СУБТИТРИ ТА ЕФЕКТИ ====================
       const subSpeaker = document.getElementById('sub-speaker');
       const subText = document.getElementById('sub-text');
       const transcriptLog = document.getElementById('transcript-log');
 
       function say(speaker, text) {
         const timeStr = new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        // Запис у журнал завжди
         const row = document.createElement('div');
         row.className = 'flex items-start gap-2 border-b border-slate-800/80 pb-1';
         row.innerHTML = `<span class="text-slate-500 shrink-0 tabular-nums">[${timeStr}]</span><span class="font-bold text-emerald-300 shrink-0">${speaker}:</span><span class="text-slate-200">${text}</span>`;
         transcriptLog.prepend(row);
-        if (transcriptLog.children.length > 40) transcriptLog.lastChild.remove();
+        if (transcriptLog.children.length > 50) transcriptLog.lastChild.remove();
 
         if (!state.subEnabled) return;
         subSpeaker.textContent = speaker;
-        subSpeaker.className = `shrink-0 px-2.5 py-1 rounded-full text-[11px] font-black tracking-wide border ${speakerStyles[speaker] || speakerStyles['ОПОВІДАЧ']}`;
+        subSpeaker.className = `shrink-0 px-2.5 py-1 rounded-full text-[11px] font-black tracking-wide border ${speakerStyles[speaker] || speakerStyles['ГРА']}`;
         subText.classList.remove('sub-animate');
         void subText.offsetWidth;
         subText.textContent = text;
         subText.classList.add('sub-animate');
       }
 
-      // Коротке слово високо в небі (ніколи не перекриває голови)
       const skyWords = [];
       function spawnSkyWord(text, color = '#67e8f9') {
         const x = 320 + Math.random() * 520;
-        const y = 62 + Math.random() * 34;
-        const n = el('text', { x, y, 'text-anchor': 'middle', 'font-family': 'Nunito, sans-serif', 'font-weight': 900, 'font-size': 22, fill: color, stroke: '#0f172a', 'stroke-width': 1.2 }, sfxSkyLayer);
+        const y = 60 + Math.random() * 28;
+        const n = el('text', { x, y, 'text-anchor': 'middle', 'font-family': 'Nunito, sans-serif', 'font-weight': 900, 'font-size': 21, fill: color, stroke: '#0f172a', 'stroke-width': 1.2 }, sfxSkyLayer);
         n.textContent = text;
-        skyWords.push({ node: n, x, y, life: 0.9, max: 0.9 });
+        skyWords.push({ node: n, x, y, life: 0.85, max: 0.85 });
       }
 
-      // Частинки
       const particles = [];
       function spawnParticles(type, x, y, count) {
         for (let i = 0; i < count; i++) {
           let node, vx, vy, max, g = 340;
           if (type === 'dust') {
-            node = el('circle', { r: 7 + Math.random() * 11, fill: '#cbd5e1' }, particlesLayer);
-            vx = (Math.random() - 0.5) * 160; vy = -35 - Math.random() * 90; max = 0.65; g = 80;
+            node = el('circle', { r: 5 + Math.random() * 9, fill: '#cbd5e1' }, particlesLayer);
+            vx = (Math.random() - 0.5) * 140; vy = -25 - Math.random() * 80; max = 0.5; g = 90;
           } else {
-            node = el('circle', { r: 3.5 + Math.random() * 5, fill: '#bef264' }, particlesLayer);
-            vx = (Math.random() - 0.35) * 200; vy = -100 - Math.random() * 160; max = 0.55; g = 500;
+            node = el('circle', { r: 3.5 + Math.random() * 4.5, fill: '#bef264' }, particlesLayer);
+            vx = (Math.random() - 0.35) * 180; vy = -90 - Math.random() * 140; max = 0.5; g = 460;
           }
           particles.push({ node, x, y, vx, vy, life: max, max, g });
         }
       }
 
-      // ==================== ПЕРЕШКОДИ ====================
+      // ==================== ПЕРЕШКОДИ ТА БОНУСИ ====================
       function spawnObstacle(type = null, x = null) {
-        const list = ['banana', 'puddle', 'brick', 'manhole', 'bottle'];
-        const chosenType = type || list[Math.floor(Math.random() * list.length)];
-        const minGap = 1100;
-        const extraGap = 600;
+        const groundPool = ['banana', 'cone', 'crate', 'trash', 'puddle'];
+        const chosenType = type || groundPool[Math.floor(Math.random() * groundPool.length)];
         const lastX = state.obstacles.reduce((maxX, o) => Math.max(maxX, o.x), 0);
-        const spawnX = x !== null
-          ? x
-          : Math.max(lastX, 1240) + minGap + Math.random() * extraGap;
+        let spawnX = x;
+        if (spawnX === null) {
+          if (state.mode === 'anim') {
+            spawnX = Math.max(lastX, 1240) + 1100 + Math.random() * 600;
+          } else {
+            spawnX = 1260 + Math.random() * 120;
+          }
+        }
         state.obstacles.push({
           id: state.nextObstacleId++,
           type: chosenType,
           x: spawnX,
+          y: chosenType === 'pigeon_air' ? 276 : 384,
           tripped: false,
           passed: false
+        });
+      }
+
+      function spawnBonus() {
+        const high = Math.random() > 0.45;
+        state.bonuses.push({
+          id: state.nextObstacleId++,
+          x: 1260,
+          y: high ? 250 : 340,
+          taken: false
         });
       }
 
@@ -1174,24 +1191,50 @@
           const isTripped = o.tripped || state.trippedIds.has(o.id);
           const g = el('g', {
             transform: isTripped
-              ? `translate(${o.x}, 420) scale(1.08, 0.72) rotate(-6)`
-              : `translate(${o.x}, 418)`,
-            opacity: isTripped ? '0.52' : '1'
+              ? `translate(${o.x}, ${o.y + 3}) scale(1.08, 0.72) rotate(-8)`
+              : `translate(${o.x}, ${o.y})`,
+            opacity: isTripped ? '0.45' : '1'
           }, obstaclesLayer);
+
           if (o.type === 'banana') {
             el('ellipse', { cx: 0, cy: 4, rx: 22, ry: 5, fill: '#000', opacity: 0.3 }, g);
             el('path', { d: 'M -20 1 Q -8 -10 -2 -14 Q 2 -10 -6 3 Z', fill: '#facc15', stroke: '#854d0e', 'stroke-width': 2 }, g);
             el('path', { d: 'M 20 1 Q 8 -10 2 -14 Q -2 -10 6 3 Z', fill: '#eab308', stroke: '#854d0e', 'stroke-width': 2 }, g);
             el('path', { d: 'M -6 3 Q 0 -8 2 -14 Q 7 -6 12 5 Z', fill: '#fde047', stroke: '#854d0e', 'stroke-width': 2 }, g);
+          } else if (o.type === 'cone') {
+            el('ellipse', { cx: 0, cy: 4, rx: 22, ry: 5, fill: '#000', opacity: 0.3 }, g);
+            el('polygon', { points: '-18,4 -4,-38 4,-38 18,4', fill: '#f97316', stroke: '#7c2d12', 'stroke-width': 2 }, g);
+            el('rect', { x: -12, y: -18, width: 24, height: 6, fill: '#fff', opacity: 0.9 }, g);
+            el('rect', { x: -20, y: 0, width: 40, height: 6, rx: 2, fill: '#ea580c', stroke: '#7c2d12', 'stroke-width': 1.5 }, g);
+          } else if (o.type === 'crate') {
+            el('rect', { x: -22, y: -44, width: 44, height: 46, rx: 4, fill: '#b45309', stroke: '#451a03', 'stroke-width': 2.5 }, g);
+            el('line', { x1: -22, y1: -22, x2: 22, y2: -22, stroke: '#451a03', 'stroke-width': 2 }, g);
+            el('line', { x1: -18, y1: -40, x2: 18, y2: -2, stroke: '#78350f', 'stroke-width': 2 }, g);
+          } else if (o.type === 'trash') {
+            el('rect', { x: -22, y: -46, width: 44, height: 48, rx: 6, fill: '#475569', stroke: '#1e293b', 'stroke-width': 2.5 }, g);
+            el('rect', { x: -26, y: -52, width: 52, height: 8, rx: 3, fill: '#64748b', stroke: '#1e293b', 'stroke-width': 2 }, g);
           } else if (o.type === 'puddle') {
-            el('ellipse', { cx: 0, cy: 3, rx: 32, ry: 8, fill: '#38bdf8', opacity: 0.65, stroke: '#0284c7', 'stroke-width': 1.5 }, g);
-          } else if (o.type === 'brick') {
-            el('rect', { x: -18, y: -12, width: 36, height: 15, rx: 2, fill: '#b91c1c', stroke: '#450a0a', 'stroke-width': 2 }, g);
-          } else if (o.type === 'manhole') {
-            el('ellipse', { cx: 0, cy: 2, rx: 28, ry: 7, fill: '#0f172a', stroke: '#475569', 'stroke-width': 3 }, g);
-          } else if (o.type === 'bottle') {
-            el('rect', { x: -18, y: -7, width: 30, height: 11, rx: 4, fill: '#10b981', stroke: '#064e3b', 'stroke-width': 1.8 }, g);
+            el('ellipse', { cx: 0, cy: 3, rx: 34, ry: 8, fill: '#38bdf8', opacity: 0.72, stroke: '#0284c7', 'stroke-width': 1.5 }, g);
+          } else if (o.type === 'pigeon_air') {
+            const flap = Math.sin(state.time * 18 + o.id) * 14;
+            el('ellipse', { cx: 0, cy: 0, rx: 18, ry: 10, fill: '#94a3b8', stroke: '#1e293b', 'stroke-width': 2 }, g);
+            el('path', { d: `M -4 -2 Q -10 ${-24 + flap} 10 ${-20 + flap} Z`, fill: '#64748b', stroke: '#1e293b', 'stroke-width': 1.8 }, g);
+            el('circle', { cx: -16, cy: -5, r: 8, fill: '#cbd5e1', stroke: '#1e293b', 'stroke-width': 1.8 }, g);
+            el('polygon', { points: '-23,-5 -32,-2 -23,1', fill: '#f59e0b' }, g);
+            el('circle', { cx: -18, cy: -7, r: 1.8, fill: '#0f172a' }, g);
           }
+        });
+      }
+
+      function renderBonuses() {
+        bonusLayer.innerHTML = '';
+        state.bonuses.forEach(b => {
+          if (b.taken) return;
+          const bob = Math.sin(state.time * 6 + b.id) * 5;
+          const g = el('g', { transform: `translate(${b.x}, ${b.y + bob})` }, bonusLayer);
+          el('circle', { r: 22, fill: '#fde047', opacity: 0.22 }, g);
+          el('rect', { x: -8, y: -12, width: 16, height: 26, rx: 5, fill: '#10b981', stroke: '#ecfdf5', 'stroke-width': 2 }, g);
+          el('rect', { x: -4, y: -19, width: 8, height: 8, rx: 2, fill: '#facc15' }, g);
         });
       }
 
@@ -1204,7 +1247,7 @@
         const count = state.weather === 'rain' ? 75 : (state.weather === 'snow' ? 50 : 20);
         for (let i = 0; i < count; i++) {
           const x = Math.random() * 1200;
-          const y = Math.random() * 460;
+          const y = Math.random() * 420;
           let node, vx, vy;
           if (state.weather === 'rain') {
             node = el('line', { x1: 0, y1: 0, x2: -6, y2: 18, stroke: '#bae6fd', 'stroke-width': 1.5, opacity: 0.5 }, weatherLayer);
@@ -1217,83 +1260,6 @@
             vx = -220 - Math.random() * 100; vy = 40 + Math.random() * 30;
           }
           weatherItems.push({ node, x, y, vx, vy });
-        }
-      }
-
-      // ==================== ДІЇ ВІКИ ====================
-      function triggerFall(type = 'forward') {
-        if (state.phase !== 'walking' && state.phase !== 'dance') return;
-        state.phase = type === 'back' ? 'fall_back' : 'fall_fwd';
-        state.phaseTime = 0;
-        state.falls++;
-        state.distSinceFall = 0;
-        document.getElementById('stat-falls').textContent = state.falls;
-        if (state.liquidPct > 0) {
-          state.liquidPct = Math.max(0, state.liquidPct - 18);
-          unlock('wet_asphalt');
-        }
-        updateHUD();
-        AudioEngine.whistle();
-        state.catJump = 1.0;
-        AudioEngine.meow();
-        spawnSkyWord(type === 'back' ? 'ВЖУХ!' : 'БРЯК!', '#fda4af');
-        unlock('first_fall');
-        if (type === 'back') unlock('acrobat');
-        if (state.falls === 1) unlock('cat_shock');
-        const list = type === 'back' ? quotes.fall_back : quotes.fall_fwd;
-        say('ВІКА', list[Math.floor(Math.random() * list.length)]);
-      }
-
-      function triggerGetUp() {
-        if (state.phase !== 'dizzy') return;
-        state.phase = 'getting_up';
-        state.phaseTime = 0;
-        say('ВІКА', quotes.getup[Math.floor(Math.random() * quotes.getup.length)]);
-      }
-
-      function triggerGulp() {
-        if (state.phase === 'dizzy' || state.phase === 'getting_up') return;
-        if (state.liquidPct <= 0) {
-          say('ВІКА', quotes.empty[Math.floor(Math.random() * quotes.empty.length)]);
-          return;
-        }
-        state.liquidPct = Math.max(0, state.liquidPct - 20);
-        state.wobble = Math.min(100, state.wobble + 15);
-        document.getElementById('slider-wobble').value = state.wobble;
-        document.getElementById('val-wobble').textContent = `${state.wobble}%`;
-        AudioEngine.gulp();
-        state.bottleSloshVel += 120;
-        spawnSkyWord('БУЛЬК!', '#bef264');
-        say('ВІКА', quotes.gulp[Math.floor(Math.random() * quotes.gulp.length)]);
-        if (state.liquidPct === 0) unlock('bottoms_up');
-        updateHUD();
-      }
-
-      function triggerRefill() {
-        state.liquidPct = 100;
-        AudioEngine.chime();
-        spawnSkyWord('ПШШ!', '#34d399');
-        say('ОПОВІДАЧ', 'Чарівна доставка нової пляшки! Знову 100%!');
-        updateHUD();
-      }
-
-      function updateHUD() {
-        document.getElementById('stat-dist').textContent = `${Math.floor(state.dist)} м`;
-        document.getElementById('stat-record').textContent = `${Math.floor(state.record)} м`;
-        document.getElementById('stat-bottle').textContent = `${state.liquidPct}%`;
-        const b = document.getElementById('status-badge');
-        if (state.phase === 'dizzy' || state.phase === 'fall_fwd' || state.phase === 'fall_back') {
-          b.textContent = 'Земля близько!';
-          b.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-400/40';
-        } else if (state.wobble >= 75) {
-          b.textContent = 'Автопілот';
-          b.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-purple-500/20 text-purple-300 border border-purple-400/40';
-        } else if (state.wobble >= 45) {
-          b.textContent = 'Штормить';
-          b.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400/40';
-        } else {
-          b.textContent = 'Під мухою';
-          b.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
         }
       }
 
@@ -1318,12 +1284,13 @@
         document.getElementById('swStop0').setAttribute('stop-color', t.sw0);
         document.getElementById('swStop1').setAttribute('stop-color', t.sw1);
         document.querySelectorAll('.theme-btn').forEach(b => {
-          const active = b.dataset.theme === tName;
-          b.className = `theme-btn px-3 py-2 rounded-xl text-xs font-bold ${active ? 'bg-indigo-500 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`;
+          b.className = `theme-btn px-3 py-2 rounded-xl text-xs font-bold ${b.dataset.theme === tName ? 'bg-indigo-500 text-white' : 'bg-slate-800 text-slate-300'}`;
         });
       }
 
-      // ==================== ЦИКЛ АНІМАЦІЇ ====================
+      // ==================== ДІЇ ТА КЕРУВАННЯ РЕЖИМАМИ ====================
+      const startBanner = document.getElementById('dino-start-banner');
+      const gameoverBanner = document.getElementById('dino-gameover-banner');
       const vikaRoot = document.getElementById('vika-root');
       const vikaPivot = document.getElementById('vika-body-pivot');
       const vikaShadow = document.getElementById('vika-shadow');
@@ -1335,6 +1302,7 @@
       const bottleLiquidPivot = document.getElementById('bottle-liquid-pivot');
       const cameraGroup = document.getElementById('camera-group');
       const catGroup = document.getElementById('cat-group');
+      const catStation = document.getElementById('cat-station');
       const catPupilL = document.getElementById('cat-pupil-l');
       const catPupilR = document.getElementById('cat-pupil-r');
       const taxiGroup = document.getElementById('taxi-group');
@@ -1342,6 +1310,171 @@
       const spillPuddle = document.getElementById('spill-puddle');
       const spillPuddleShine = document.getElementById('spill-puddle-shine');
 
+      function updateHUD() {
+        document.getElementById('dino-hi').textContent = pad5(state.hiScore);
+        document.getElementById('dino-score').textContent = pad5(state.score);
+        document.getElementById('stat-dist').textContent = `${Math.floor(state.dist)} м`;
+        document.getElementById('stat-record').textContent = `${Math.floor(state.record)} м`;
+        document.getElementById('stat-falls').textContent = state.falls;
+        document.getElementById('stat-collected').textContent = state.collectedBottles;
+        document.getElementById('stat-bottle').textContent = `${state.liquidPct}%`;
+
+        const livesEl = document.getElementById('lives-display');
+        if (state.mode === 'anim') {
+          document.getElementById('dino-lives-box').style.display = 'none';
+        } else {
+          document.getElementById('dino-lives-box').style.display = 'flex';
+          livesEl.textContent = state.maxLives === 1
+            ? (state.lives > 0 ? '1HP 🍾' : '0HP 💀')
+            : ('🍾'.repeat(Math.max(0, state.lives)) || '💀');
+        }
+
+        const b = document.getElementById('status-badge');
+        if (state.phase === 'dizzy' || state.phase === 'fall_fwd' || state.phase === 'fall_back') {
+          b.textContent = 'Земля близько!'; b.className = 'font-extrabold text-rose-400';
+        } else if (state.wobble >= 75) {
+          b.textContent = 'Автопілот'; b.className = 'font-extrabold text-purple-300';
+        } else if (state.wobble >= 45) {
+          b.textContent = 'Штормить'; b.className = 'font-extrabold text-amber-300';
+        } else {
+          b.textContent = 'Під мухою'; b.className = 'font-extrabold text-emerald-300';
+        }
+      }
+
+      function syncBanners() {
+        startBanner.style.display = (state.mode === 'dino' && state.dinoState === 'waiting') ? 'block' : 'none';
+        gameoverBanner.style.display = (state.mode === 'dino' && state.dinoState === 'gameover') ? 'block' : 'none';
+      }
+
+      function startDinoRun() {
+        state.mode = 'dino';
+        state.dinoState = 'running';
+        state.lives = state.maxLives;
+        state.score = 0;
+        state.lastMilestone100 = 0;
+        state.lastCycle700 = 0;
+        state.jumpsThisRun = 0;
+        state.ducksThisRun = 0;
+        state.phase = 'walking';
+        state.phaseTime = 0;
+        state.jumpOffset = 0;
+        state.jumpVel = 0;
+        state.postRecoverCooldown = 0;
+        state.trippedIds.clear();
+        state.obstacles = [];
+        state.bonuses = [];
+        state.dinoSpawnTimer = 1.1;
+        state.bonusSpawnTimer = 3.2;
+        spillPuddle.setAttribute('rx', '0'); spillPuddle.setAttribute('ry', '0');
+        spillPuddleShine.setAttribute('rx', '0'); spillPuddleShine.setAttribute('ry', '0');
+        syncBanners();
+        updateHUD();
+        say('ГРА', 'Побігли! Перестрибуй перешкоди (↑/Пробіл) та пригинайся під голубами (↓)!');
+      }
+
+      function setMode(m) {
+        state.mode = m;
+        document.getElementById('mode-btn-dino').className = `px-2 py-0.5 rounded-lg text-[11px] font-extrabold transition ${m === 'dino' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300'}`;
+        document.getElementById('mode-btn-anim').className = `px-2 py-0.5 rounded-lg text-[11px] font-extrabold transition ${m === 'anim' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300'}`;
+        state.trippedIds.clear();
+        state.obstacles = [];
+        state.bonuses = [];
+        state.phase = 'walking';
+        state.jumpOffset = 0;
+        state.jumpVel = 0;
+        state.postRecoverCooldown = 0;
+        if (m === 'dino') {
+          state.dinoState = 'waiting';
+          say('ГРА', 'Режим Chrome Dino активовано! Натисни ПРОБІЛ або тапни сцену, щоб стартувати!');
+        } else {
+          state.obstacles = [{ id: state.nextObstacleId++, type: 'banana', x: 960, y: 384, tripped: false, passed: false }];
+          say('ВІКА', 'Фух, просто погуляю собі спокійно вечірнім містом...');
+        }
+        syncBanners();
+        renderObstacles();
+        renderBonuses();
+        updateHUD();
+      }
+
+      function pressJump() {
+        AudioEngine.ensure();
+        if (state.mode === 'dino') {
+          if (state.dinoState === 'waiting' || state.dinoState === 'gameover') {
+            startDinoRun();
+            return;
+          }
+        }
+        state.jumpHeld = true;
+        state.jumpBuffer = 0.14;
+      }
+
+      function releaseJump() {
+        state.jumpHeld = false;
+        if (state.jumpVel > 240) state.jumpVel *= 0.55;
+      }
+
+      function triggerFall(type = 'forward', isFatalGameOver = false) {
+        if (state.phase !== 'walking' && state.phase !== 'dance') return;
+        state.phase = type === 'back' ? 'fall_back' : 'fall_fwd';
+        state.phaseTime = 0;
+        state.falls++;
+        state.distSinceFall = 0;
+        if (state.liquidPct > 0) {
+          state.liquidPct = Math.max(0, state.liquidPct - 18);
+          unlock('wet_asphalt');
+        }
+        updateHUD();
+        if (isFatalGameOver) {
+          AudioEngine.gameOver();
+        } else {
+          AudioEngine.whistle();
+        }
+        if (state.catEnabled) {
+          state.catJump = 1.0;
+          AudioEngine.meow();
+        }
+        spawnSkyWord(type === 'back' ? 'ВЖУХ!' : 'БРЯК!', '#fda4af');
+        unlock('first_fall');
+        if (type === 'back') unlock('acrobat');
+        if (state.falls === 1 && state.catEnabled) unlock('cat_shock');
+        const list = type === 'back' ? quotes.fall_back : quotes.fall_fwd;
+        say('ВІКА', list[Math.floor(Math.random() * list.length)]);
+      }
+
+      function triggerGetUp() {
+        if (state.phase !== 'dizzy') return;
+        state.phase = 'getting_up';
+        state.phaseTime = 0;
+        say('ВІКА', quotes.getup[Math.floor(Math.random() * quotes.getup.length)]);
+      }
+
+      function triggerGulp() {
+        if (state.phase === 'dizzy' || state.phase === 'getting_up') return;
+        if (state.liquidPct <= 0) {
+          say('ВІКА', quotes.empty[0]);
+          return;
+        }
+        state.liquidPct = Math.max(0, state.liquidPct - 20);
+        state.wobble = Math.min(100, state.wobble + 15);
+        document.getElementById('slider-wobble').value = state.wobble;
+        document.getElementById('val-wobble').textContent = `${state.wobble}%`;
+        AudioEngine.gulp();
+        state.bottleSloshVel += 120;
+        spawnSkyWord('БУЛЬК!', '#bef264');
+        say('ВІКА', quotes.gulp[Math.floor(Math.random() * quotes.gulp.length)]);
+        if (state.liquidPct === 0) unlock('bottoms_up');
+        updateHUD();
+      }
+
+      function triggerRefill() {
+        state.liquidPct = 100;
+        AudioEngine.chime();
+        spawnSkyWord('ПШШ!', '#34d399');
+        say('ГРА', 'Чарівна доставка нової пляшки! Знову 100%!');
+        updateHUD();
+      }
+
+      // ==================== ГОЛОВНИЙ ЦИКЛ АНІМАЦІЇ ТА ГРИ ====================
       let lastTs = performance.now();
       function tick(now) {
         const rawDt = Math.min(0.05, (now - lastTs) / 1000);
@@ -1353,47 +1486,74 @@
           state.time += dt;
           state.phaseTime += dt;
 
-          // Стрибок
-          if (state.jumpOffset > 0 || state.jumpVel > 0) {
-            state.jumpOffset += state.jumpVel * dt;
-            state.jumpVel -= 980 * dt;
-            if (state.jumpOffset <= 0) { state.jumpOffset = 0; state.jumpVel = 0; }
+          // Стрибок + coyote time + jump buffer + fast-fall
+          if (state.jumpOffset <= 0.1) state.coyoteTimer = 0.1;
+          else state.coyoteTimer = Math.max(0, state.coyoteTimer - rawDt);
+
+          if (state.jumpBuffer > 0) {
+            state.jumpBuffer = Math.max(0, state.jumpBuffer - rawDt);
+            if (state.coyoteTimer > 0 && (state.phase === 'walking' || state.phase === 'dance')) {
+              state.jumpVel = 660;
+              state.coyoteTimer = 0;
+              state.jumpBuffer = 0;
+              state.squashX = 0.86;
+              state.squashY = 1.18;
+              state.jumpsThisRun++;
+              if (state.jumpsThisRun >= 15) unlock('bottle_parkour');
+              AudioEngine.dinoJump();
+              spawnParticles('dust', state.vikaX, 384, 5);
+            }
           }
 
-          // Обертання пляшки (фліп)
+          if (state.jumpOffset > 0 || state.jumpVel > 0) {
+            const grav = state.duckHeld ? 3600 : 1850;
+            state.jumpOffset += state.jumpVel * dt;
+            state.jumpVel -= grav * dt;
+            if (state.jumpOffset <= 0) {
+              state.jumpOffset = 0;
+              if (state.jumpVel < -200) {
+                state.squashX = 1.22;
+                state.squashY = 0.8;
+                AudioEngine.dinoLand();
+                spawnParticles('dust', state.vikaX, 384, 7);
+              }
+              state.jumpVel = 0;
+            }
+          }
+          state.squashX += (1 - state.squashX) * Math.min(1, rawDt * 14);
+          state.squashY += (1 - state.squashY) * Math.min(1, rawDt * 14);
+
+          // Фліп пляшки + фізика рідини
           if (Math.abs(state.bottleFlipVel) > 1 || Math.abs(state.bottleFlipAngle) > 1) {
             state.bottleFlipAngle += state.bottleFlipVel * dt;
             if (state.bottleFlipAngle >= 360) { state.bottleFlipAngle = 0; state.bottleFlipVel = 0; }
           }
-
-          // Рідина
           const liqY = 2 + (100 - state.liquidPct) * 0.24;
           bottleLiquidPivot.setAttribute('transform', `translate(0, ${liqY.toFixed(1)}) rotate(${state.bottleSlosh.toFixed(1)})`);
           state.bottleSloshVel += (-state.bottleSlosh * 18 - state.bottleSloshVel * 3.5) * dt;
           state.bottleSlosh += state.bottleSloshVel * dt;
 
-          // Кіт слідкує очима
+          // Кіт
+          catStation.style.display = state.catEnabled ? 'block' : 'none';
           if (state.catJump > 0) state.catJump = Math.max(0, state.catJump - dt * 2.5);
-          catGroup.setAttribute('transform', `translate(0, ${-50 - Math.sin(state.catJump * Math.PI) * 32})`);
-          const dx = (state.vikaX - 940) / 500;
-          catPupilL.setAttribute('cx', (-6 + dx * 2.2).toFixed(1));
-          catPupilR.setAttribute('cx', (6 + dx * 2.2).toFixed(1));
+          catGroup.setAttribute('transform', `translate(0, ${-48 - Math.sin(state.catJump * Math.PI) * 28})`);
+          const cdx = (state.vikaX - 940) / 500;
+          catPupilL.setAttribute('cx', (-6 + cdx * 2.2).toFixed(1));
+          catPupilR.setAttribute('cx', (6 + cdx * 2.2).toFixed(1));
 
           // Голуб
           if (state.pigeonScared) {
             state.pigeonX += 180 * dt;
             state.pigeonY += state.pigeonVy * dt;
             if (state.pigeonY < -40 || state.pigeonX > 1280) {
-              state.pigeonScared = false;
-              state.pigeonX = 1150;
-              state.pigeonY = 412;
+              state.pigeonScared = false; state.pigeonX = 1150; state.pigeonY = 378;
             }
           } else {
-            state.pigeonX -= (state.phase === 'walking' ? (100 * dt) : 0);
+            const isMoving = (state.mode === 'anim' && state.phase === 'walking') || (state.mode === 'dino' && state.dinoState === 'running');
+            if (isMoving) state.pigeonX -= 95 * dt;
             if (state.pigeonX < -40) state.pigeonX = 1220;
-            if (Math.abs(state.pigeonX - state.vikaX) < 120) {
-              state.pigeonScared = true;
-              state.pigeonVy = -190;
+            if (Math.abs(state.pigeonX - state.vikaX) < 110) {
+              state.pigeonScared = true; state.pigeonVy = -190;
               spawnSkyWord('ФРР!', '#e2e8f0');
               say('ГОЛУБ', 'Курлик! Я краще полечу звідси!');
             }
@@ -1405,56 +1565,104 @@
             if (!state.taxiActive) {
               state.nextTaxiIn -= dt;
               if (state.nextTaxiIn <= 0) {
-                state.taxiActive = true;
-                state.taxiX = 1360;
+                state.taxiActive = true; state.taxiX = 1360;
                 taxiGroup.style.display = 'block';
                 AudioEngine.horn();
               }
             } else {
               state.taxiX -= 360 * dt;
-              taxiGroup.setAttribute('transform', `translate(${state.taxiX.toFixed(1)}, 326)`);
+              taxiGroup.setAttribute('transform', `translate(${state.taxiX.toFixed(1)}, 294)`);
               if (state.taxiX < -200) {
-                state.taxiActive = false;
-                taxiGroup.style.display = 'none';
+                state.taxiActive = false; taxiGroup.style.display = 'none';
                 state.nextTaxiIn = 8 + Math.random() * 6;
               }
             }
           }
 
           // Рум'янець
-          const bl = (0.24 + state.wobble * 0.0065).toFixed(2);
-          document.getElementById('blush-l').setAttribute('opacity', bl);
-          document.getElementById('blush-r').setAttribute('opacity', bl);
+          document.getElementById('blush-l').setAttribute('opacity', (0.24 + state.wobble * 0.0065).toFixed(2));
+          document.getElementById('blush-r').setAttribute('opacity', (0.24 + state.wobble * 0.0065).toFixed(2));
 
           // Камера (тряска + фокус)
-          let camX = 0, camY = 0, camS = state.zoomFocus ? 1.18 : 1.0;
+          let camX = 0, camY = 0;
           if (state.shakeTime > 0) {
             state.shakeTime = Math.max(0, state.shakeTime - rawDt);
             camX = (Math.random() - 0.5) * 14 * state.shakeTime;
             camY = (Math.random() - 0.5) * 10 * state.shakeTime;
           }
           if (state.zoomFocus) {
-            cameraGroup.setAttribute('transform', `translate(${600 - 380 * camS + camX}, ${230 - 290 * camS + camY}) scale(${camS})`);
+            const s = 1.16;
+            cameraGroup.setAttribute('transform', `translate(${600 - 260 * s + camX}, ${210 - 260 * s + camY}) scale(${s})`);
           } else {
             cameraGroup.setAttribute('transform', `translate(${camX.toFixed(1)}, ${camY.toFixed(1)})`);
           }
 
-          // ФАЗИ ВІКИ
-          if (state.phase === 'walking' || state.phase === 'dance') {
-            const windPush = state.weather === 'wind' ? -15 : 0;
-            const ws = (115 + state.wobble * 0.6 + windPush);
+          // ШВИДКІСТЬ СВІТУ
+          const dinoActiveRun = state.mode === 'dino' && state.dinoState === 'running' && (state.phase === 'walking' || state.phase === 'dance');
+          const animActiveRun = state.mode === 'anim' && (state.phase === 'walking' || state.phase === 'dance');
+          let ws = 0;
+          if (dinoActiveRun) {
+            ws = Math.min(760, 380 + state.score * 0.36);
+          } else if (animActiveRun) {
+            ws = 120 + state.wobble * 0.55;
+          }
+
+          if (state.postRecoverCooldown > 0) {
+            state.postRecoverCooldown = Math.max(0, state.postRecoverCooldown - dt);
+          }
+          if (state.postRecoverCooldown > 0) vikaRoot.classList.add('invuln-blink');
+          else vikaRoot.classList.remove('invuln-blink');
+
+          // ОНОВЛЕННЯ СВІТУ ПРИ РУСІ
+          if (dinoActiveRun || animActiveRun) {
             state.scrollX = (state.scrollX + ws * dt) % 1200;
-            state.walkCycle += dt * (state.phase === 'dance' ? 9 : (4.5 + state.wobble * 0.02));
+            state.walkCycle += dt * (state.phase === 'dance' ? 9 : (dinoActiveRun ? (7 + state.score * 0.004) : (4.5 + state.wobble * 0.02)));
             state.dist += (ws * dt) / 48;
             state.distSinceFall += (ws * dt) / 48;
             if (state.distSinceFall > state.record) state.record = state.distSinceFall;
 
-            const sinW = Math.sin(state.walkCycle);
-            const side = sinW >= 0 ? 1 : -1;
-            if (side !== state.lastStepSide) {
-              state.lastStepSide = side;
-              AudioEngine.step();
-              updateHUD();
+            if (dinoActiveRun) {
+              state.score += dt * (ws * 0.032);
+              if (state.score > state.hiScore) {
+                state.hiScore = state.score;
+                try { localStorage.setItem(HI_KEY, String(Math.floor(state.hiScore))); } catch (_) {}
+              }
+              const ms100 = Math.floor(state.score / 100);
+              if (ms100 > state.lastMilestone100) {
+                state.lastMilestone100 = ms100;
+                AudioEngine.dino100();
+                const scEl = document.getElementById('dino-score');
+                scEl.classList.remove('score-flash');
+                void scEl.offsetWidth;
+                scEl.classList.add('score-flash');
+                say('ГРА', `${ms100 * 100} очок! ${quotes.milestone[ms100 % quotes.milestone.length]}`);
+              }
+              if (state.score >= 500) unlock('offline_legend');
+              if (state.score >= 1000) unlock('hyper_vika');
+
+              if (state.autoCycle) {
+                const c700 = Math.floor(state.score / 700);
+                if (c700 > state.lastCycle700) {
+                  state.lastCycle700 = c700;
+                  const order = ['night', 'day', 'sunset'];
+                  applyTheme(order[c700 % order.length]);
+                }
+              }
+
+              // Спавн перешкод Dino (з гарантованим чесним інтервалом)
+              state.dinoSpawnTimer -= dt;
+              if (state.dinoSpawnTimer <= 0) {
+                const allowAir = state.score >= 120 && Math.random() < 0.34;
+                spawnObstacle(allowAir ? 'pigeon_air' : null, 1260);
+                const baseInt = Math.max(0.95, 1.85 - state.score * 0.00055);
+                state.dinoSpawnTimer = baseInt + Math.random() * 0.55;
+              }
+              // Спавн бонусних пляшок
+              state.bonusSpawnTimer -= dt;
+              if (state.bonusSpawnTimer <= 0) {
+                spawnBonus();
+                state.bonusSpawnTimer = 4.2 + Math.random() * 3.0;
+              }
             }
 
             // Паралакс
@@ -1468,102 +1676,154 @@
             streetPropsLayer.setAttribute('transform', `translate(${-state.scrollX % 1200}, 0)`);
             lampGlowsLayer.setAttribute('transform', `translate(${-state.scrollX % 1200}, 0)`);
 
-            // Перешкоди
-            if (state.postRecoverCooldown > 0) {
-              state.postRecoverCooldown = Math.max(0, state.postRecoverCooldown - dt);
+            const sinW = Math.sin(state.walkCycle);
+            const side = sinW >= 0 ? 1 : -1;
+            if (side !== state.lastStepSide && state.jumpOffset <= 1) {
+              state.lastStepSide = side;
+              AudioEngine.step();
+              updateHUD();
             }
+
+            // Бонусні пляшки
+            state.bonuses.forEach(b => {
+              b.x -= ws * dt;
+              if (!b.taken && Math.abs(b.x - state.vikaX) < 38) {
+                const vikaTop = state.vikaY - state.jumpOffset - (state.duckHeld ? 82 : 165);
+                const vikaBot = state.vikaY - state.jumpOffset;
+                if (b.y >= vikaTop - 16 && b.y <= vikaBot + 10) {
+                  b.taken = true;
+                  state.score += 25;
+                  state.collectedBottles++;
+                  state.liquidPct = Math.min(100, state.liquidPct + 20);
+                  state.bottleFlipVel = 720;
+                  AudioEngine.bonusPickup();
+                  spawnSkyWord('+25!', '#fde047');
+                  say('ВІКА', 'О! Ще одна пляшечка на дорозі, це моя удача!');
+                  updateHUD();
+                }
+              }
+            });
+            state.bonuses = state.bonuses.filter(b => b.x > -60 && !b.taken);
+
+            // Перешкоди (УНІВЕРСАЛЬНИЙ ЗАХИСТ ВІД ЗАЦИКЛЕННЯ: id + tripped + trippedIds + postRecoverCooldown)
+            const isDucking = state.duckHeld && state.jumpOffset <= 2;
             state.obstacles.forEach(o => {
               o.x -= ws * dt;
               const alreadyTripped = o.tripped || state.trippedIds.has(o.id);
-              const inHitWindow = o.x >= state.vikaX - 18 && o.x <= state.vikaX + 26;
-              if (
-                state.phase === 'walking' &&
-                state.autoFall &&
-                state.postRecoverCooldown <= 0 &&
-                !alreadyTripped &&
-                state.jumpOffset < 18 &&
-                inHitWindow
-              ) {
-                o.tripped = true;
-                o.passed = true;
-                state.trippedIds.add(o.id);
-                triggerFall(o.type === 'banana' || o.type === 'puddle' ? 'back' : 'forward');
-              } else if (state.jumpOffset >= 18 && inHitWindow && !o.passed && !alreadyTripped) {
-                o.passed = true;
-                unlock('parkour');
-                say('ВІКА', 'Хопа! Перескочила як ніндзя!');
-              } else if (o.x < state.vikaX - 24 && !o.passed) {
+              const inX = o.x >= state.vikaX - 20 && o.x <= state.vikaX + 26;
+
+              if (inX && !alreadyTripped && state.postRecoverCooldown <= 0) {
+                let hit = false;
+                if (o.type === 'pigeon_air') {
+                  if (!isDucking && state.jumpOffset < 60) hit = true;
+                  else if (isDucking && !o.passed) {
+                    o.passed = true;
+                    state.ducksThisRun++;
+                    if (state.ducksThisRun >= 5) unlock('pigeon_ninja');
+                    spawnSkyWord('ШУХ!', '#bae6fd');
+                  }
+                } else {
+                  if (state.jumpOffset < 26) hit = true;
+                  else if (!o.passed) {
+                    o.passed = true;
+                    unlock('parkour');
+                  }
+                }
+
+                if (hit && (state.mode === 'dino' || state.autoFall)) {
+                  o.tripped = true;
+                  o.passed = true;
+                  state.trippedIds.add(o.id);
+                  if (state.mode === 'dino') {
+                    state.lives--;
+                    if (state.lives <= 0) {
+                      state.dinoState = 'gameover';
+                      triggerFall(o.type === 'banana' || o.type === 'puddle' ? 'back' : 'forward', true);
+                      document.getElementById('gameover-summary').textContent =
+                        `Рахунок: ${Math.floor(state.score)} • HI: ${Math.floor(state.hiScore)} • Стрибки: ${state.jumpsThisRun} • Пляшки: ${state.collectedBottles}`;
+                      syncBanners();
+                    } else {
+                      triggerFall(o.type === 'banana' || o.type === 'puddle' ? 'back' : 'forward', false);
+                    }
+                  } else {
+                    triggerFall(o.type === 'banana' || o.type === 'puddle' ? 'back' : 'forward', false);
+                  }
+                }
+              } else if (o.x < state.vikaX - 28 && !o.passed) {
                 o.passed = true;
               }
             });
+
             state.obstacles = state.obstacles.filter(o => {
-              if (o.x > -80) return true;
+              if (o.x > -90) return true;
               state.trippedIds.delete(o.id);
               return false;
             });
-            if (state.phase === 'walking' && state.obstacles.filter(o => o.x > state.vikaX).length < 1) {
+            if (state.mode === 'anim' && state.obstacles.filter(o => o.x > state.vikaX).length < 1) {
               spawnObstacle();
             }
-            renderObstacles();
 
-            // Регулярна ікавка та коментарі
-            state.nextHiccupIn -= dt;
-            if (state.nextHiccupIn <= 0) {
-              state.nextHiccupIn = 4.2 + Math.random() * 2.5;
-              AudioEngine.hiccup();
-              spawnSkyWord('Ік!', '#67e8f9');
-              say('ВІКА', quotes.hic[Math.floor(Math.random() * quotes.hic.length)]);
-            }
-
-            if (state.phase === 'dance' && state.phaseTime > 3.2) {
-              state.phase = 'walking';
-              if (state.wobble > 60) triggerFall('back');
-            }
-
-            const wobAmp = (state.wobble / 100) * 18;
-            const rot = Math.sin(state.walkCycle * 0.55) * wobAmp;
-            const bob = Math.abs(Math.cos(state.walkCycle)) * 8;
-            const hip = sinW * (state.phase === 'dance' ? 32 : 22);
-            vikaRoot.setAttribute('transform', `translate(${state.vikaX}, ${state.vikaY - state.jumpOffset})`);
+            // Позиція та анімація Віки (з урахуванням присідання/стрибка)
+            const wobAmp = state.mode === 'anim' ? (state.wobble / 100) * 16 : (state.wobble / 100) * 5;
+            const rot = Math.sin(state.walkCycle * 0.55) * wobAmp + (isDucking ? 18 : 0);
+            const bob = isDucking ? 0 : Math.abs(Math.cos(state.walkCycle)) * 8;
+            const duckScaleY = isDucking ? 0.62 : 1;
+            const hip = sinW * (state.phase === 'dance' ? 32 : 24);
+            vikaRoot.setAttribute('transform', `translate(${state.vikaX}, ${state.vikaY - state.jumpOffset}) scale(${state.squashX.toFixed(2)}, ${(state.squashY * duckScaleY).toFixed(2)})`);
             vikaPivot.setAttribute('transform', `translate(0, ${-bob}) rotate(${rot})`);
             legL.setAttribute('transform', `translate(-8, -62) rotate(${-hip})`);
             legR.setAttribute('transform', `translate(10, -62) rotate(${hip})`);
-            armL.setAttribute('transform', `translate(-14, -116) rotate(${state.phase === 'dance' ? -135 + sinW * 25 : hip * 0.7})`);
-            armR.setAttribute('transform', `translate(12, -114) rotate(${state.phase === 'dance' ? -145 - sinW * 25 : -24 + Math.sin(state.walkCycle) * 10})`);
+            armL.setAttribute('transform', `translate(-14, -116) rotate(${state.phase === 'dance' ? -135 + sinW * 25 : (state.jumpOffset > 8 ? -45 : hip * 0.7)})`);
+            armR.setAttribute('transform', `translate(12, -114) rotate(${state.phase === 'dance' ? -145 - sinW * 25 : (state.jumpOffset > 8 ? -65 : -24 + Math.sin(state.walkCycle) * 10)})`);
             bottleGroup.setAttribute('transform', `translate(3, 28) rotate(${-22 + state.bottleFlipAngle})`);
-            document.getElementById('eyes-normal').style.display = 'block';
+            document.getElementById('eyes-normal').style.display = state.jumpOffset > 14 ? 'none' : 'block';
+            document.getElementById('eyes-squint').style.display = state.jumpOffset > 14 ? 'block' : 'none';
             document.getElementById('eyes-dizzy').style.display = 'none';
             document.getElementById('acc-glasses').style.display = state.acc.glasses ? 'block' : 'none';
             dizzyStarsLayer.setAttribute('opacity', '0');
-            state.bottleSloshVel += (rot - state.bottleSlosh) * 0.35;
             vikaShadow.setAttribute('cx', state.vikaX);
-            vikaShadow.setAttribute('rx', (46 - state.jumpOffset * 0.2).toFixed(1));
+            vikaShadow.setAttribute('rx', (44 - state.jumpOffset * 0.14).toFixed(1));
             spillPuddle.setAttribute('rx', '0'); spillPuddle.setAttribute('ry', '0');
             spillPuddleShine.setAttribute('rx', '0'); spillPuddleShine.setAttribute('ry', '0');
+            state.bottleSloshVel += (rot - state.bottleSlosh) * 0.35;
+
+            if (state.mode === 'anim') {
+              state.nextHiccupIn -= dt;
+              if (state.nextHiccupIn <= 0) {
+                state.nextHiccupIn = 4.6 + Math.random() * 2.5;
+                AudioEngine.hiccup();
+                spawnSkyWord('Ік!', '#67e8f9');
+                say('ВІКА', quotes.hic[Math.floor(Math.random() * quotes.hic.length)]);
+              }
+            }
           } else if (state.phase === 'fall_fwd' || state.phase === 'fall_back') {
             const back = state.phase === 'fall_back';
-            const p = Math.min(1, state.phaseTime / 0.52);
+            const p = Math.min(1, state.phaseTime / 0.5);
             const ease = 1 - Math.pow(1 - p, 3);
             const dir = back ? -1 : 1;
-            vikaRoot.setAttribute('transform', `translate(${state.vikaX + ease * 36 * dir}, ${state.vikaY - Math.sin(p * Math.PI) * 58 + ease * 20})`);
+            vikaRoot.setAttribute('transform', `translate(${state.vikaX + ease * 32 * dir}, ${state.vikaY - Math.sin(p * Math.PI) * 54 + ease * 18})`);
             vikaPivot.setAttribute('transform', `rotate(${ease * 88 * dir})`);
-            vikaShadow.setAttribute('rx', (46 + ease * 40).toFixed(1));
             if (p >= 1) {
               state.phase = 'dizzy';
               state.phaseTime = 0;
-              state.shakeTime = 0.35;
+              state.shakeTime = 0.32;
               AudioEngine.thud();
               AudioEngine.glass();
-              spawnParticles('dust', state.vikaX + 40 * dir, 412, 10);
-              spawnParticles('splash', state.vikaX + 85 * dir, 405, 12);
-              spillPuddle.setAttribute('cx', state.vikaX + 88 * dir);
+              spawnParticles('dust', state.vikaX + 36 * dir, 380, 10);
+              spawnParticles('splash', state.vikaX + 75 * dir, 372, 12);
+              spillPuddle.setAttribute('cx', state.vikaX + 78 * dir);
               spillPuddle.setAttribute('rx', '36'); spillPuddle.setAttribute('ry', '8');
-              spillPuddleShine.setAttribute('cx', state.vikaX + 82 * dir);
+              spillPuddleShine.setAttribute('cx', state.vikaX + 72 * dir);
               spillPuddleShine.setAttribute('rx', '18'); spillPuddleShine.setAttribute('ry', '3.5');
-              say('ВІКА', quotes.dizzy[Math.floor(Math.random() * quotes.dizzy.length)]);
+              if (state.mode === 'dino' && state.dinoState === 'gameover') {
+                say('ГРА', `Game Over! Рахунок: ${Math.floor(state.score)}. Тисни ПРОБІЛ або R для нової спроби!`);
+              } else {
+                say('ВІКА', quotes.dizzy[Math.floor(Math.random() * quotes.dizzy.length)]);
+              }
             }
           } else if (state.phase === 'dizzy') {
             document.getElementById('eyes-normal').style.display = 'none';
+            document.getElementById('eyes-squint').style.display = 'none';
             document.getElementById('eyes-dizzy').style.display = 'block';
             document.getElementById('acc-glasses').style.display = 'none';
             dizzyStarsLayer.setAttribute('opacity', '1');
@@ -1571,30 +1831,41 @@
               const a = state.time * 4 + (i * Math.PI * 2) / dizzyStars.length;
               s.setAttribute('transform', `translate(${Math.cos(a) * 28}, ${Math.sin(a) * 10})`);
             });
-            if (state.autoFall && state.phaseTime > 4.0) triggerGetUp();
+            const shouldAutoUp = (state.mode === 'dino' && state.dinoState === 'running' && state.phaseTime > 1.2) ||
+                                 (state.mode === 'anim' && state.autoFall && state.phaseTime > 3.6);
+            if (shouldAutoUp) triggerGetUp();
           } else if (state.phase === 'getting_up') {
-            const p = Math.min(1, state.phaseTime / 0.7);
+            const p = Math.min(1, state.phaseTime / 0.55);
             const ease = p * p * (3 - 2 * p);
             vikaPivot.setAttribute('transform', `rotate(${88 * (1 - ease)})`);
-            vikaRoot.setAttribute('transform', `translate(${state.vikaX}, ${state.vikaY + 20 * (1 - ease)})`);
+            vikaRoot.setAttribute('transform', `translate(${state.vikaX}, ${state.vikaY + 18 * (1 - ease)})`);
             if (p >= 1) {
               state.phase = 'walking';
               state.phaseTime = 0;
               state.postRecoverCooldown = 1.4;
               updateHUD();
             }
+          } else if (state.mode === 'dino' && state.dinoState === 'waiting') {
+            // Спокійна анімація очікування на старті
+            const breath = Math.sin(state.time * 3.5) * 2.5;
+            vikaRoot.setAttribute('transform', `translate(${state.vikaX}, ${state.vikaY})`);
+            vikaPivot.setAttribute('transform', `translate(0, ${breath.toFixed(1)})`);
+            legL.setAttribute('transform', `translate(-8, -62) rotate(0)`);
+            legR.setAttribute('transform', `translate(10, -62) rotate(0)`);
           }
+
+          renderObstacles();
+          renderBonuses();
 
           // Погода
           weatherItems.forEach(w => {
-            w.x += w.vx * dt;
-            w.y += w.vy * dt;
-            if (w.y > 460) { w.y = -15; w.x = Math.random() * 1200; }
+            w.x += w.vx * dt; w.y += w.vy * dt;
+            if (w.y > 420) { w.y = -15; w.x = Math.random() * 1200; }
             if (w.x < -20) w.x = 1220;
             w.node.setAttribute('transform', `translate(${w.x.toFixed(1)}, ${w.y.toFixed(1)})`);
           });
 
-          // Частинки та слова в небі
+          // Частинки та слова
           for (let i = particles.length - 1; i >= 0; i--) {
             const pt = particles[i];
             pt.life -= dt;
@@ -1616,6 +1887,9 @@
       }
 
       // ==================== ОБРОБНИКИ UI ====================
+      document.getElementById('mode-btn-dino').addEventListener('click', () => setMode('dino'));
+      document.getElementById('mode-btn-anim').addEventListener('click', () => setMode('anim'));
+
       // Вкладки
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1627,18 +1901,16 @@
           });
         });
       });
-
       document.getElementById('sub-history-btn').addEventListener('click', () => {
         document.querySelector('[data-tab="tab-log"]').click();
         document.body.classList.remove('cinema-mode');
       });
 
-      // Субтитри ON/OFF та розмір
+      // Субтитри
       const subToggle = document.getElementById('sub-toggle');
       subToggle.addEventListener('click', () => {
         state.subEnabled = !state.subEnabled;
         subToggle.textContent = `СС: ${state.subEnabled ? 'УВІМК' : 'ВИМК'}`;
-        subToggle.className = `px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-[11px] font-bold ${state.subEnabled ? 'text-emerald-300' : 'text-slate-500'}`;
       });
       document.querySelectorAll('.sub-size-btn').forEach(b => {
         b.addEventListener('click', () => {
@@ -1648,6 +1920,35 @@
             x.className = `sub-size-btn px-1.5 py-0.5 rounded ${x === b ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`;
           });
         });
+      });
+
+      // Швидка панель кнопок
+      const padJump = document.getElementById('pad-jump');
+      const padDuck = document.getElementById('pad-duck');
+      padJump.addEventListener('pointerdown', (e) => { e.preventDefault(); pressJump(); });
+      window.addEventListener('pointerup', releaseJump);
+      padDuck.addEventListener('pointerdown', (e) => { e.preventDefault(); state.duckHeld = true; });
+      padDuck.addEventListener('pointerup', () => { state.duckHeld = false; });
+      padDuck.addEventListener('pointerleave', () => { state.duckHeld = false; });
+      document.getElementById('pad-flip').addEventListener('click', () => { state.bottleFlipVel = 760; AudioEngine.glass(); spawnSkyWord('ФЛІП!', '#facc15'); });
+      document.getElementById('pad-fall').addEventListener('click', () => triggerFall(Math.random() > 0.5 ? 'back' : 'forward'));
+      document.getElementById('pad-restart').addEventListener('click', () => {
+        if (state.mode === 'dino') startDinoRun();
+        else document.getElementById('top-btn-reset').click();
+      });
+
+      // HP перемикач
+      document.getElementById('hp-btn-1').addEventListener('click', () => {
+        state.maxLives = 1; state.lives = 1;
+        document.getElementById('hp-btn-1').className = 'px-2.5 py-1 rounded-lg bg-rose-500 text-white transition';
+        document.getElementById('hp-btn-3').className = 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition';
+        updateHUD();
+      });
+      document.getElementById('hp-btn-3').addEventListener('click', () => {
+        state.maxLives = 3; state.lives = 3;
+        document.getElementById('hp-btn-3').className = 'px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 transition';
+        document.getElementById('hp-btn-1').className = 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition';
+        updateHUD();
       });
 
       // Верхня панель
@@ -1661,39 +1962,23 @@
         e.currentTarget.textContent = state.paused ? '▶' : '⏸';
       });
       document.getElementById('top-btn-reset').addEventListener('click', () => {
-        state.phase = 'walking'; state.dist = 0; state.distSinceFall = 0; state.falls = 0; state.liquidPct = 100;
-        state.trippedIds.clear();
-        state.postRecoverCooldown = 0;
-        state.nextObstacleId = 2;
-        state.obstacles = [{ id: 1, type: 'banana', x: 980, tripped: false, passed: false }];
-        document.getElementById('stat-falls').textContent = '0';
-        renderObstacles();
-        updateHUD();
-        say('ОПОВІДАЧ', 'Починаємо вечірню прогулянку спочатку!');
+        if (state.mode === 'dino') startDinoRun();
+        else {
+          state.phase = 'walking'; state.dist = 0; state.distSinceFall = 0; state.falls = 0; state.liquidPct = 100;
+          state.trippedIds.clear(); state.postRecoverCooldown = 0;
+          state.obstacles = [{ id: state.nextObstacleId++, type: 'banana', x: 960, y: 384, tripped: false, passed: false }];
+          renderObstacles(); updateHUD();
+        }
       });
 
-      // Кнопки дій
+      // Вкладки 1-3 кнопки
       document.getElementById('act-fall').addEventListener('click', () => triggerFall(Math.random() > 0.5 ? 'back' : 'forward'));
       document.getElementById('act-gulp').addEventListener('click', triggerGulp);
       document.getElementById('act-refill').addEventListener('click', triggerRefill);
       document.getElementById('act-dance').addEventListener('click', () => {
-        if (state.phase === 'walking') {
-          state.phase = 'dance'; state.phaseTime = 0; unlock('disco_star');
-          say('ВІКА', 'Вмикайте дискотеку! Дивіться, як я вмію!');
-        }
-      });
-      document.getElementById('act-jump').addEventListener('click', () => {
-        if (state.phase === 'walking' && state.jumpOffset === 0) {
-          state.jumpVel = 380; AudioEngine.pop(); spawnSkyWord('ГОП!', '#38bdf8');
-        }
+        if (state.phase === 'walking') { state.phase = 'dance'; state.phaseTime = 0; unlock('disco_star'); say('ВІКА', 'Вмикайте дискотеку!'); }
       });
       document.getElementById('act-up').addEventListener('click', triggerGetUp);
-      document.getElementById('act-flip').addEventListener('click', () => {
-        state.bottleFlipVel = 760; AudioEngine.glass(); spawnSkyWord('ФЛІП!', '#facc15');
-        if (state.wobble > 70 && Math.random() < 0.45) triggerFall('back');
-      });
-
-      // Повзунки та тогли
       document.getElementById('slider-wobble').addEventListener('input', (e) => {
         state.wobble = Number(e.target.value);
         document.getElementById('val-wobble').textContent = `${state.wobble}%`;
@@ -1709,42 +1994,45 @@
       });
       document.getElementById('btn-slowmo').addEventListener('click', (e) => {
         state.slowMo = !state.slowMo;
-        e.currentTarget.textContent = `Slow-Mo (S): ${state.slowMo ? 'УВІМК' : 'ВИМК'}`;
+        e.currentTarget.textContent = `Slow-Mo: ${state.slowMo ? 'УВІМК' : 'ВИМК'}`;
       });
 
-      // Теми, погода, перешкоди
       document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.theme)));
       document.querySelectorAll('.weather-btn').forEach(b => b.addEventListener('click', () => {
-        state.weather = b.dataset.weather;
-        rebuildWeather();
-        if (state.weather === 'rain') { unlock('rain_walk'); say('ВІКА', 'Ой, дощ пішов! Зате пилюки немає!'); }
+        state.weather = b.dataset.weather; rebuildWeather();
+        if (state.weather === 'rain') unlock('rain_walk');
         document.querySelectorAll('.weather-btn').forEach(x => {
-          x.className = `weather-btn px-2 py-2 rounded-xl text-xs font-bold ${x === b ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`;
+          x.className = `weather-btn px-2 py-2 rounded-xl text-xs font-bold ${x === b ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300'}`;
         });
       }));
+      document.getElementById('btn-retro-bw').addEventListener('click', (e) => {
+        state.retroBW = !state.retroBW;
+        sceneSvg.classList.toggle('retro-bw', state.retroBW);
+        e.currentTarget.textContent = `🖤 Ч/Б Ретро (Offline Dino): ${state.retroBW ? 'УВІМК' : 'ВИМК'}`;
+      });
+      document.getElementById('btn-autocycle').addEventListener('click', (e) => {
+        state.autoCycle = !state.autoCycle;
+        e.currentTarget.textContent = `🌓 Авто-цикл дня (кожні 700 очок): ${state.autoCycle ? 'УВІМК' : 'ВИМК'}`;
+      });
+      document.getElementById('btn-traffic').addEventListener('click', (e) => {
+        state.trafficEnabled = !state.trafficEnabled;
+        e.currentTarget.textContent = `🚕 Таксі: ${state.trafficEnabled ? 'УВІМК' : 'ВИМК'}`;
+        if (!state.trafficEnabled) taxiGroup.style.display = 'none';
+      });
+      document.getElementById('btn-cat-toggle').addEventListener('click', (e) => {
+        state.catEnabled = !state.catEnabled;
+        e.currentTarget.textContent = `🐱 Кіт: ${state.catEnabled ? 'УВІМК' : 'ВИМК'}`;
+      });
+
       document.querySelectorAll('.obs-btn').forEach(b => b.addEventListener('click', () => {
         state.selectedObs = b.dataset.obs;
         document.querySelectorAll('.obs-btn').forEach(x => {
-          x.className = `obs-btn px-2.5 py-2 rounded-xl text-xs font-bold ${x === b ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`;
+          x.className = `obs-btn px-2 py-1.5 rounded-xl text-xs font-bold ${x === b ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300'}`;
         });
       }));
-      document.getElementById('btn-obs-random').addEventListener('click', () => {
-        spawnObstacle(null, null);
-        renderObstacles();
-      });
-      document.getElementById('btn-obs-clear').addEventListener('click', () => {
-        state.obstacles = [];
-        state.trippedIds.clear();
-        renderObstacles();
-      });
-      document.getElementById('btn-obs-clear').addEventListener('click', () => { state.obstacles = []; renderObstacles(); });
-      document.getElementById('btn-traffic').addEventListener('click', (e) => {
-        state.trafficEnabled = !state.trafficEnabled;
-        e.currentTarget.textContent = `🚕 Трафік: ${state.trafficEnabled ? 'УВІМК' : 'ВИМК'}`;
-        if (!state.trafficEnabled) taxiGroup.style.display = 'none';
-      });
+      document.getElementById('btn-obs-random').addEventListener('click', () => { spawnObstacle(null, null); renderObstacles(); });
+      document.getElementById('btn-obs-clear').addEventListener('click', () => { state.obstacles = []; state.trippedIds.clear(); renderObstacles(); });
 
-      // Стиль пляшки та аксесуари
       const bottleStyles = {
         green: ['#064e3b', '#10b981', '#34d399', '#bef264', '#22c55e', 'СВЯТО'],
         amber: ['#78350f', '#d97706', '#f59e0b', '#fef08a', '#f59e0b', 'КВАС'],
@@ -1769,8 +2057,6 @@
         document.getElementById(`acc-${k}`).style.display = state.acc[k] ? 'block' : 'none';
         b.className = `acc-btn px-2 py-2 rounded-xl text-xs font-bold ${state.acc[k] ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300'}`;
       }));
-
-      // Аудіо мікшер, зум, експорт PNG
       document.getElementById('slider-vol').addEventListener('input', (e) => {
         const v = Number(e.target.value);
         document.getElementById('val-vol').textContent = `${v}%`;
@@ -1779,71 +2065,84 @@
       document.getElementById('btn-music').addEventListener('click', (e) => {
         const next = !AudioEngine.musicEnabled;
         AudioEngine.toggleMusic(next);
-        e.currentTarget.textContent = `🎵 Фонова мелодія: ${next ? 'УВІМК' : 'ВИМК'}`;
+        e.currentTarget.textContent = `🎵 Мелодія: ${next ? 'УВІМК' : 'ВИМК'}`;
       });
       document.getElementById('btn-zoom').addEventListener('click', (e) => {
         state.zoomFocus = !state.zoomFocus;
         e.currentTarget.textContent = state.zoomFocus ? '🎥 Фокус на Віці' : '🎥 Загальний план';
       });
       document.getElementById('btn-export-png').addEventListener('click', () => {
-        const svg = document.getElementById('scene');
-        const data = new XMLSerializer().serializeToString(svg);
+        const data = new XMLSerializer().serializeToString(sceneSvg);
         const url = URL.createObjectURL(new Blob([data], { type: 'image/svg+xml;charset=utf-8' }));
         const img = new Image();
         img.onload = () => {
-          const c = document.createElement('canvas');
-          c.width = 1200; c.height = 460;
+          const c = document.createElement('canvas'); c.width = 1200; c.height = 420;
           c.getContext('2d').drawImage(img, 0, 0);
           URL.revokeObjectURL(url);
-          const a = document.createElement('a');
-          a.download = 'vika-prohulyanka.png';
-          a.href = c.toDataURL('image/png');
-          a.click();
+          const a = document.createElement('a'); a.download = 'vika-dino.png'; a.href = c.toDataURL('image/png'); a.click();
         };
         img.src = url;
       });
 
-      // Кліки на сцені
-      document.getElementById('sidewalk-hit').addEventListener('click', (e) => {
-        const svg = document.getElementById('scene');
-        const pt = svg.createSVGPoint();
-        pt.x = e.clientX; pt.y = e.clientY;
-        const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
-        spawnObstacle(state.selectedObs, Math.max(state.vikaX + 45, Math.min(1160, loc.x)));
-        renderObstacles();
+      // Кліки по сцені та банерам
+      startBanner.addEventListener('click', startDinoRun);
+      document.getElementById('gameover-retry-btn').addEventListener('click', startDinoRun);
+      sceneSvg.addEventListener('pointerdown', (e) => {
+        if (state.mode === 'dino' && e.target.id === 'scene' || e.target.id === 'sidewalk-hit') {
+          if (state.mode === 'dino') pressJump();
+          else if (e.target.id === 'sidewalk-hit') {
+            const pt = sceneSvg.createSVGPoint();
+            pt.x = e.clientX; pt.y = e.clientY;
+            const loc = pt.matrixTransform(sceneSvg.getScreenCTM().inverse());
+            spawnObstacle(state.selectedObs, Math.max(state.vikaX + 60, Math.min(1160, loc.x)));
+            renderObstacles();
+          }
+        }
       });
       catGroup.addEventListener('click', (e) => {
         e.stopPropagation();
         state.catJump = 1.0; AudioEngine.meow(); spawnSkyWord('МЯУ!', '#fde047'); unlock('cat_shock');
-        say('КІТ', 'Мяу! Обережніше, люди! Я тут взагалі-то відпочиваю!');
+        say('КІТ', 'Мяу! Обережніше, люди! Я тут відпочиваю!');
       });
       bottleGroup.addEventListener('click', (e) => { e.stopPropagation(); triggerGulp(); });
-      vikaRoot.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (state.phase === 'dizzy') triggerGetUp();
-        else if (state.phase === 'walking') { state.jumpVel = 360; AudioEngine.pop(); }
-      });
 
-      // Гарячі клавіші
+      // Клавіатура
       window.addEventListener('keydown', (e) => {
         const k = e.key.toLowerCase();
-        if (e.code === 'Space') { e.preventDefault(); document.getElementById('top-btn-pause').click(); }
-        else if (k === 'f' || e.code === 'Enter') triggerFall(Math.random() > 0.5 ? 'back' : 'forward');
-        else if (k === 'g') triggerGulp();
-        else if (k === 'n') triggerRefill();
-        else if (k === 'd') document.getElementById('act-dance').click();
-        else if (k === 'j') document.getElementById('act-jump').click();
-        else if (k === 'u') triggerGetUp();
-        else if (k === 'b') document.getElementById('act-flip').click();
-        else if (k === 's') document.getElementById('btn-slowmo').click();
-        else if (k === 'r') document.getElementById('top-btn-reset').click();
+        if (e.code === 'Space' || e.code === 'ArrowUp' || k === 'w') {
+          e.preventDefault();
+          if (!e.repeat) pressJump();
+        } else if (e.code === 'ArrowDown' || k === 's') {
+          e.preventDefault();
+          state.duckHeld = true;
+        } else if (k === 'b') {
+          state.bottleFlipVel = 760; AudioEngine.glass(); spawnSkyWord('ФЛІП!', '#facc15');
+        } else if (k === 'f' || e.code === 'Enter') {
+          triggerFall(Math.random() > 0.5 ? 'back' : 'forward');
+        } else if (k === 'p') {
+          document.getElementById('top-btn-pause').click();
+        } else if (k === 'r') {
+          document.getElementById('pad-restart').click();
+        } else if (k === 'g') {
+          triggerGulp();
+        } else if (k === 'n') {
+          triggerRefill();
+        } else if (k === 'd') {
+          document.getElementById('act-dance').click();
+        } else if (k === 'u') {
+          triggerGetUp();
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        const k = e.key.toLowerCase();
+        if (e.code === 'Space' || e.code === 'ArrowUp' || k === 'w') releaseJump();
+        if (e.code === 'ArrowDown' || k === 's') state.duckHeld = false;
       });
 
       // Старт
       renderAchievements();
-      renderObstacles();
       applyTheme('night');
-      updateHUD();
+      setMode('dino');
       requestAnimationFrame(tick);
     })();
   </script>
